@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITY QUEST / MISSION 04: Rescue the Katos 倫敦迷路救援任務</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-night: #080E21;
+      --bg-grid: rgba(56, 189, 248, 0.14);
+      --neon-cyan: #22D3EE;
+      --neon-yellow: #FACC15;
+      --neon-red: #F43F5E;
+      --neon-green: #10B981;
+      --neon-purple: #A855F7;
+      --london-red: #DC2626;
+      --london-blue: #1D4ED8;
+    }
+
+    body {
+      font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-night);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(29, 78, 216, 0.35), transparent 65%),
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', 'Noto Sans TC', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    /* Neon Arcade Borders & Glows */
+    .arcade-panel {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(34, 211, 238, 0.55);
+      box-shadow:
+        0 0 24px rgba(34, 211, 238, 0.18),
+        inset 0 0 18px rgba(34, 211, 238, 0.08);
+    }
+
+    .arcade-panel-yellow {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(250, 204, 21, 0.75);
+      box-shadow:
+        0 0 25px rgba(250, 204, 21, 0.22),
+        inset 0 0 15px rgba(250, 204, 21, 0.1);
+    }
+
+    .arcade-panel-red {
+      background: rgba(24, 12, 24, 0.9);
+      border: 2px solid rgba(244, 63, 94, 0.75);
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.22);
+    }
+
+    .arcade-panel-green {
+      background: rgba(10, 28, 26, 0.9);
+      border: 2px solid rgba(16, 185, 129, 0.75);
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Tactile Voxel Pixel Button */
+    .pixel-btn {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), 0 0 15px rgba(34, 211, 238, 0.25);
+    }
+    .pixel-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.55), 0 0 22px rgba(34, 211, 238, 0.45);
+    }
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    /* Blinking Start Prompt */
+    @keyframes arcadeBlink {
+      0%, 49% { opacity: 1; text-shadow: 0 0 12px #FACC15, 0 0 24px #F59E0B; }
+      50%, 100% { opacity: 0.35; text-shadow: none; }
+    }
+    .animate-blink {
+      animation: arcadeBlink 1.3s infinite;
+    }
+
+    /* Voxel Floating */
+    @keyframes voxelFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-voxel-float {
+      animation: voxelFloat 3s ease-in-out infinite;
+    }
+
+    /* Charades Action Bounce */
+    @keyframes charadeDance {
+      0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+      25% { transform: translateY(-10px) rotate(4deg) scale(1.04); }
+      50% { transform: translateY(0) rotate(-4deg) scale(0.98); }
+      75% { transform: translateY(-8px) rotate(3deg) scale(1.03); }
+    }
+    .animate-charade {
+      animation: charadeDance 1.4s ease-in-out infinite;
+    }
+
+    /* London Eye Slow Spin */
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-wheel {
+      transform-origin: 200px 175px;
+      animation: wheelSpin 28s linear infinite;
+    }
+
+    /* Glowing Path Dash */
+    @keyframes routeFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .route-glow-line {
+      stroke-dasharray: 10 4;
+      animation: routeFlow 0.7s linear infinite;
+    }
+
+    /* Ticket Scalloped Edge */
+    .ticket-border {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+      border: 3px dashed #FACC15;
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.25), inset 0 0 25px rgba(34, 211, 238, 0.15);
+    }
+
+    /* Confetti */
+    @keyframes confettiDrop {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+    }
+    .confetti-bit {
+      position: fixed;
+      top: -20px;
+      z-index: 90;
+      pointer-events: none;
+      animation: confettiDrop linear forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- TOP ARCADE HUD HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-cyan-500/50 shadow-lg shadow-cyan-950/50">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Mission Brand -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="goToStage(0)">
+          <!-- Mini London Underground Roundel Icon -->
+          <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
+            <div class="w-9 h-9 rounded-full border-[5px] border-red-600 bg-slate-900"></div>
+            <div class="absolute w-11 h-3 bg-blue-700 rounded-sm flex items-center justify-center border border-blue-300/40">
+              <span class="text-[6px] font-extrabold tracking-tighter text-white">TUBE</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-pixel text-xs sm:text-sm text-cyan-300">MISSION 04</span>
+              <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-red-600/30 border border-red-500 text-red-200 text-[11px] font-bold">LONDON RESCUE</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-200">Rescue the Katos 倫敦迷路救援任務</p>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="hidden lg:flex flex-col flex-1 max-w-xs mx-4">
+          <div class="flex justify-between text-[11px] font-bold text-cyan-300 mb-1">
+            <span>RESCUE PROGRESS 救援進度</span>
+            <span id="hud-progress-pct">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-900 rounded-md p-0.5 border border-cyan-500/50">
+            <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 rounded-sm transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Controls: Overview Toggle, UK Voice, XP & Badges -->
+        <div class="flex items-center gap-2">
+          <button onclick="toggleOverviewMode()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/50 transition flex items-center gap-1.5">
+            <span id="mode-icon">🗂️</span>
+            <span id="mode-label">12頁總覽</span>
+          </button>
+
+          <button onclick="toggleSpeechRate()" title="切換英式英語語速 (en-GB)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-blue-950 hover:bg-blue-900 text-amber-300 border border-amber-400/50 transition flex items-center gap-1">
+            <span>🇬🇧🔊</span>
+            <span id="rate-label">1.0x</span>
+          </button>
+
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/70 text-xs sm:text-sm font-bold">
+            <span class="text-amber-400">XP <span id="hud-xp">0</span></span>
+            <span class="text-slate-600">|</span>
+            <span class="text-emerald-300" title="已收集徽章">🏅 <span id="hud-badges">0</span>/8</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Navigation Bar -->
+      <nav id="stage-nav" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- FLOATING ARCADE TOAST FEEDBACK -->
+  <div id="arcade-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transform translate-y-24 opacity-0 transition-all duration-300">
+    <div class="arcade-panel-yellow px-4 py-3 rounded-2xl flex items-center gap-3 shadow-2xl">
+      <span id="toast-icon" class="text-2xl">🇬🇧</span>
+      <div>
+        <div id="toast-title" class="font-bold text-xs text-amber-300 uppercase tracking-wider">VOICE SYSTEM</div>
+        <div id="toast-msg" class="text-xs sm:text-sm text-white font-medium">Ready!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN STAGE ARENA -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+    <!-- Dynamic Stage Content -->
+  </main>
+
+  <!-- BOTTOM STAGE NAVIGATION FOOTER -->
+  <footer id="stage-footer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-6 pt-2 flex items-center justify-between">
+    <button id="btn-prev" onclick="prevStage()" class="pixel-btn px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm border border-slate-600 flex items-center gap-2 disabled:opacity-35 disabled:pointer-events-none">
+      <span>◀</span>
+      <span>上一關</span>
+    </button>
+
+    <div class="hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-cyan-500/40 text-xs font-bold text-cyan-300">
+      <span id="footer-stage-info">Stage 0 / 9 · Slide 1</span>
+    </div>
+
+    <button id="btn-next" onclick="nextStage()" class="pixel-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-xs sm:text-sm border border-cyan-200 flex items-center gap-2">
+      <span id="next-btn-label">下一關</span>
+      <span>▶</span>
+    </button>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. CURRICULUM & GAME STATE (Pixel_London_Quest)
+    // ==========================================
+    const STAGES = [
+      { id: 0, short: '0. 任務啟動', title: 'CITY QUEST / MISSION 04', subtitle: 'Rescue the Katos 倫敦迷路救援任務', slides: 'Slide 1' },
+      { id: 1, short: '1. 任務警報', title: 'Mission Alert: The Katos are lost!', subtitle: '緊急決策：迷路時該怎麼辦？', slides: 'Slide 2' },
+      { id: 2, short: '2. 關鍵字偵探', title: 'Dialogue Detective (關鍵字偵探)', subtitle: '破解 metro / lost / map / ask 與倫敦地鐵謎題', slides: 'Slide 3' },
+      { id: 3, short: '3. 路線導航', title: 'Find the route (路線導航啟動)', subtitle: '畫出方向指示詞，啟動體素街道導航箭頭', slides: 'Slide 4' },
+      { id: 4, short: '4. 飯店驚魂', title: 'Hotel Surprise & UK Floors (英式樓層解密)', subtitle: 'May Fair Hotel 櫃台迷案：Room 101 到底在幾樓？', slides: 'Slide 5-6' },
+      { id: 5, short: '5. 休閒指令集', title: 'Free-time Challenge (休閒活動 Go + V-ing)', subtitle: '解鎖體素休閒島與 7 大 Go + V-ing 活動指令', slides: 'Slide 7-8' },
+      { id: 6, short: '6. 肢體猜猜看', title: 'Charades (肢體猜猜看對戰)', subtitle: 'Act it out! No Chinese. 猜出動作問句', slides: 'Slide 9' },
+      { id: 7, short: '7. 指路達人', title: 'Role Play (實境挑戰：指路達人)', subtitle: '倫敦街頭雙人角色扮演對話組裝與朗讀', slides: 'Slide 10' },
+      { id: 8, short: '8. 任務結算', title: 'Exit Ticket (Save Game 任務結算)', subtitle: '完成三道通關存檔題，儲存救援紀錄', slides: 'Slide 11' },
+      { id: 9, short: '9. 救援大成功', title: 'MISSION ACCOMPLISHED!', subtitle: 'You rescued the Katos! 倫敦眼慶典與榮譽徽章', slides: 'Slide 12' }
+    ];
+
+    const SLIDE_DECK_OVERVIEW = [
+      { slide: 1, stageId: 0, title: '任務啟動封面', desc: '紅色電話亭與 Underground 圓環標誌 [PRESS START]' },
+      { slide: 2, stageId: 1, title: '任務警報：The Katos are lost!', desc: '選擇 A: Ask for help. 或 B: Go swimming.' },
+      { slide: 3, stageId: 2, title: 'Dialogue Detective (關鍵字偵探)', desc: 'metro / lost / map / ask 與 Quest 1 & 2' },
+      { slide: 4, stageId: 3, title: 'Find the route (路線導航啟動)', desc: 'Map 1 / Map 2 畫出方向指示詞 (direction words)' },
+      { slide: 5, stageId: 4, title: 'Hotel Surprise (飯店驚魂)', desc: 'May Fair Hotel 櫃台：Where is Room 101?' },
+      { slide: 6, stageId: 4, title: '英式樓層解密 (UK Floors)', desc: '1F = ground floor / 2F = first floor / 3F = 2nd floor' },
+      { slide: 7, stageId: 5, title: '救援成功！解鎖休閒地圖', desc: 'Free-time challenge (p.101) 山海體素休閒島' },
+      { slide: 8, stageId: 5, title: '休閒活動指令集 (Go + V-ing)', desc: '7 個休閒活動片語與文法變化規則' },
+      { slide: 9, stageId: 6, title: 'Charades (肢體猜猜看)', desc: 'Player 1 演動作 / Player 2 猜 Are you going...?' },
+      { slide: 10, stageId: 7, title: 'Role play (實境挑戰：指路達人)', desc: 'Excuse me. How do I get to ___? 實境對話' },
+      { slide: 11, stageId: 8, title: '任務結算：Exit ticket (Save Game)', desc: '迷路的 / 慢跑 / UK 地面樓層 存檔測驗' },
+      { slide: 12, stageId: 9, title: 'MISSION ACCOMPLISHED!', desc: 'You rescued the Katos! 救援任務大成功慶典' }
+    ];
+
+    const LEISURE_ACTIVITIES = [
+      { id: 'biking', phrase: 'go biking', verb: 'bike → biking', zh: '去騎單車', zone: '山林單車道', icon: '🚲', note: '字尾 e 去掉加 ing (bike → biking)' },
+      { id: 'climbing', phrase: 'go mountain climbing', verb: 'climb → climbing', zh: '去爬山', zone: '翡翠高峰區', icon: '⛰️', note: '直接加 ing (climb → climbing)' },
+      { id: 'jogging', phrase: 'go jogging', verb: 'jog → jogging', zh: '去慢跑', zone: '環山步道區', icon: '👟', note: '短母音+子音，重複字尾 g 加 ing (jog → jogging)' },
+      { id: 'shopping', phrase: 'go shopping', verb: 'shop → shopping', zh: '去購物', zone: '體素商店街', icon: '🛍️', note: '短母音+子音，重複字尾 p 加 ing (shop → shopping)' },
+      { id: 'swimming', phrase: 'go swimming', verb: 'swim → swimming', zh: '去游泳', zone: '潟湖泳池區', icon: '🏊', note: '短母音+子音，重複字尾 m 加 ing (swim → swimming)' },
+      { id: 'sailing', phrase: 'go sailing', verb: 'sail → sailing', zh: '去玩帆船', zone: '蔚藍海灣區', icon: '⛵', note: '直接加 ing (sail → sailing)' },
+      { id: 'surfing', phrase: 'go surfing', verb: 'surf → surfing', zh: '去衝浪', zone: '陽光浪花灘', icon: '🏄', note: '直接加 ing (surf → surfing)' }
+    ];
+
+    const BADGE_LIST = [
+      { id: 'alert', name: '冷靜求救員', icon: '🤝', desc: '正確選擇 Ask for help!' },
+      { id: 'detective', name: '地鐵關鍵字偵探', icon: '🕵️', desc: '破解 Tube 與地鐵謎題' },
+      { id: 'navigator', name: '倫敦路線領航員', icon: '🧭', desc: '畫出所有方向指示詞' },
+      { id: 'ukfloor', name: '英式樓層解密家', icon: '🏨', desc: '成功將 Room 101 送達 UK first floor' },
+      { id: 'leisure', name: '休閒島探險家', icon: '🏝️', desc: '解鎖全部 7 個 Go + V-ing 活動' },
+      { id: 'charades', name: '肢體猜謎王', icon: '🎭', desc: 'Charades 連對 3 題' },
+      { id: 'roleplay', name: '倫敦指路達人', icon: '🗣️', desc: '完成街頭問路角色扮演' },
+      { id: 'savior', name: 'Kato 家族救星', icon: '🏆', desc: '通過 Exit Ticket 存檔通關' }
+    ];
+
+    const state = {
+      currentStage: 0,
+      overviewMode: false,
+      speechRate: 1.0,
+      xp: 0,
+      completedStages: new Set(),
+      badges: new Set(),
+
+      // Stage 1: Alert
+      alertChoice: null, // 'A' or 'B'
+
+      // Stage 2: Dialogue Detective
+      keywordsHeard: new Set(),
+      quest1Answer: null,
+      quest2Answer: null,
+
+      // Stage 3: Find the route (Map 1 & Map 2)
+      routeMap: 1, // 1 or 2
+      underlinedWords: { 1: new Set(), 2: new Set() },
+
+      // Stage 4: Hotel Surprise & UK Floors
+      selectedRoomTarget: null, // '1F', '2F', '3F'
+      hotelSolved: false,
+      inspectedFloor: '2F',
+
+      // Stage 5: Free-time Challenge
+      unlockedActivities: new Set(),
+      activeActivityId: 'biking',
+
+      // Stage 6: Charades
+      charadeIndex: 0,
+      charadeStreak: 0,
+      charadeFeedback: null, // { correct: bool, msg: string }
+      charadeOrder: [4, 0, 6, 1, 2, 3, 5],
+
+      // Stage 7: Role Play
+      rpPlace: 'the Underground station',
+      rpTurn: 'left',
+      rpCompleted: false,
+
+      // Stage 8: Exit Ticket
+      exitAnswers: { q1: '', q2: '', q3: '' },
+      exitSubmitted: false
+    };
+
+    // ==========================================
+    // 2. BRITISH ENGLISH SPEECH & RETRO ARCADE SFX
+    // ==========================================
+    function speakUK(text, showBanner = true) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-GB';
+          utter.rate = state.speechRate;
+          utter.pitch = 1.02;
+
+          const voices = window.speechSynthesis.getVoices();
+          const ukVoice = voices.find(v => v.lang.includes('en-GB') && (v.name.includes('Google') || v.name.includes('Daniel') || v.name.includes('Kate') || v.name.includes('Natural')))
+                       || voices.find(v => v.lang.includes('en-GB'))
+                       || voices.find(v => v.lang.startsWith('en'));
+          if (ukVoice) utter.voice = ukVoice;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+
+      if (showBanner) {
+        showToast('🇬🇧', 'British Voice (en-GB)', `"${text}"`);
+      }
+    }
+
+    function playArcadeSFX(type = 'blip') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+
+        if (type === 'coin' || type === 'win') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(587.33, now);       // D5
+          osc.frequency.setValueAtTime(880, now + 0.08);     // A5
+          if (type === 'win') {
+            osc.frequency.setValueAtTime(1174.66, now + 0.16); // D6
+          }
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'win' ? 0.45 : 0.25));
+          osc.start(now);
+          osc.stop(now + (type === 'win' ? 0.45 : 0.25));
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(740, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSpeechRate() {
+      state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+      document.getElementById('rate-label').textContent = state.speechRate === 1.0 ? '1.0x' : '0.75x慢速';
+      speakUK('Mind the gap! Ready to rescue the Katos.', true);
+    }
+
+    let toastTimeout = null;
+    function showToast(icon, title, msg) {
+      const el = document.getElementById('arcade-toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('translate-y-24', 'opacity-0');
+      }, 2500);
+    }
+
+    function addXP(amount) {
+      state.xp += amount;
+      updateHUD();
+    }
+
+    function earnBadge(badgeId) {
+      if (!state.badges.has(badgeId)) {
+        state.badges.add(badgeId);
+        const b = BADGE_LIST.find(x => x.id === badgeId);
+        addXP(50);
+        playArcadeSFX('win');
+        showToast(b ? b.icon : '🏅', 'BADGE UNLOCKED 解鎖徽章！', `${b ? b.name : badgeId} (+50 XP)`);
+        updateHUD();
+      }
+    }
+
+    function completeStage(stageId) {
+      if (!state.completedStages.has(stageId)) {
+        state.completedStages.add(stageId);
+        addXP(20);
+        updateHUD();
+      }
+    }
+
+    // ==========================================
+    // 3. CUSTOM VOXEL PIXEL SVG ARTWORK
+    // ==========================================
+    function svgTelephoneBoxAndRoundel() {
+      return `
+        <svg viewBox="0 0 360 240" class="w-full max-w-md mx-auto drop-shadow-[0_0_25px_rgba(239,68,68,0.4)] select-none">
+          <!-- Voxel Red Telephone Box (Left) -->
+          <g transform="translate(45, 16)">
+            <!-- Shadow -->
+            <ellipse cx="62" cy="204" rx="54" ry="10" fill="rgba(0,0,0,0.55)"/>
+            <!-- Crown Dome -->
+            <rect x="28" y="8" width="68" height="14" rx="6" fill="#B91C1C"/>
+            <rect x="22" y="18" width="80" height="10" fill="#DC2626"/>
+            <!-- Crown Emblem -->
+            <rect x="54" y="11" width="16" height="6" fill="#FACC15"/>
+            <!-- TELEPHONE Header -->
+            <rect x="24" y="28" width="76" height="16" fill="#991B1B"/>
+            <rect x="30" y="31" width="64" height="10" fill="#1E293B"/>
+            <text x="62" y="39" text-anchor="middle" fill="#F8FAFC" font-size="7" font-weight="800" font-family="monospace">TELEPHONE</text>
+            <!-- Main Red Frame -->
+            <rect x="24" y="44" width="76" height="148" fill="#DC2626"/>
+            <rect x="20" y="190" width="84" height="12" fill="#7F1D1D"/>
+            <!-- Glass Panes (3x4 voxel grid) -->
+            ${[0, 1, 2].map(col => [0, 1, 2, 3].map(row => `
+              <rect x="${32 + col * 21}" y="${52 + row * 32}" width="17" height="26" fill="#38BDF8" opacity="0.35" stroke="#FCA5A5" stroke-width="1"/>
+            `).join('')).join('')}
+            <!-- Pixel Particle Dispersion -->
+            <rect x="104" y="65" width="8" height="8" fill="#EF4444"/>
+            <rect x="116" y="82" width="6" height="6" fill="#FACC15"/>
+            <rect x="108" y="110" width="9" height="9" fill="#22D3EE"/>
+            <rect x="122" y="135" width="7" height="7" fill="#EF4444"/>
+          </g>
+
+          <!-- Voxel London Underground Roundel (Right) -->
+          <g transform="translate(185, 58)">
+            <ellipse cx="75" cy="156" rx="58" ry="9" fill="rgba(0,0,0,0.5)"/>
+            <!-- Outer Red Ring -->
+            <circle cx="75" cy="75" r="58" fill="none" stroke="#DC2626" stroke-width="22"/>
+            <circle cx="75" cy="75" r="68" fill="none" stroke="#991B1B" stroke-width="3" stroke-dasharray="6 2"/>
+            <!-- Blue Horizontal Bar -->
+            <rect x="2" y="59" width="146" height="32" rx="3" fill="#1D4ED8" stroke="#93C5FD" stroke-width="2"/>
+            <text x="75" y="80" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900" letter-spacing="1.5" font-family="Space Grotesk, sans-serif">UNDERGROUND</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function svgLondonEyeCelebration() {
+      return `
+        <svg viewBox="0 0 400 260" class="w-full max-w-lg mx-auto select-none">
+          <!-- Sky Glow -->
+          <circle cx="200" cy="150" r="120" fill="rgba(56, 189, 248, 0.14)"/>
+          <!-- A-Frame Support Legs -->
+          <line x1="200" y1="175" x2="125" y2="250" stroke="#94A3B8" stroke-width="10" stroke-linecap="round"/>
+          <line x1="200" y1="175" x2="275" y2="250" stroke="#94A3B8" stroke-width="10" stroke-linecap="round"/>
+
+          <!-- Spinning Wheel & Capsules -->
+          <g class="animate-wheel">
+            <circle cx="200" cy="175" r="95" fill="none" stroke="#E2E8F0" stroke-width="6"/>
+            <circle cx="200" cy="175" r="78" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6"/>
+            ${Array.from({ length: 12 }).map((_, i) => {
+              const angle = (i * 30) * Math.PI / 180;
+              const x2 = 200 + 95 * Math.cos(angle);
+              const y2 = 175 + 95 * Math.sin(angle);
+              const colors = ['#F43F5E', '#FACC15', '#22D3EE', '#A855F7', '#10B981'];
+              return `
+                <line x1="200" y1="175" x2="${x2}" y2="${y2}" stroke="#CBD5E1" stroke-width="1.5"/>
+                <rect x="${x2 - 8}" y="${y2 - 6}" width="16" height="12" rx="5" fill="${colors[i % colors.length]}" stroke="#FFF" stroke-width="1.5"/>
+              `;
+            }).join('')}
+          </g>
+          <circle cx="200" cy="175" r="12" fill="#FACC15" stroke="#1E293B" stroke-width="3"/>
+
+          <!-- Cheering Katos Family (3 Voxel Characters) -->
+          <!-- Dad -->
+          <g transform="translate(135, 188)">
+            <rect x="8" y="0" width="18" height="16" fill="#FDBA74"/>
+            <rect x="8" y="0" width="18" height="5" fill="#1E3A8A"/>
+            <rect x="6" y="16" width="22" height="24" fill="#2563EB"/>
+            <rect x="0" y="6" width="6" height="16" fill="#FDBA74"/>
+            <rect x="28" y="6" width="6" height="16" fill="#FDBA74"/>
+            <rect x="8" y="40" width="8" height="20" fill="#78350F"/>
+            <rect x="18" y="40" width="8" height="20" fill="#78350F"/>
+          </g>
+          <!-- Kid -->
+          <g transform="translate(184, 204)">
+            <rect x="6" y="0" width="16" height="14" fill="#FDBA74"/>
+            <rect x="6" y="0" width="16" height="4" fill="#7C2D12"/>
+            <rect x="5" y="14" width="18" height="18" fill="#22C55E"/>
+            <rect x="0" y="6" width="5" height="12" fill="#FDBA74"/>
+            <rect x="23" y="6" width="5" height="12" fill="#FDBA74"/>
+            <rect x="6" y="32" width="7" height="12" fill="#1D4ED8"/>
+            <rect x="15" y="32" width="7" height="12" fill="#1D4ED8"/>
+          </g>
+          <!-- Mom -->
+          <g transform="translate(226, 190)">
+            <rect x="8" y="0" width="18" height="16" fill="#FDBA74"/>
+            <rect x="6" y="0" width="22" height="8" fill="#451A03"/>
+            <rect x="6" y="16" width="22" height="22" fill="#EC4899"/>
+            <rect x="0" y="6" width="6" height="15" fill="#FDBA74"/>
+            <rect x="28" y="6" width="6" height="15" fill="#FDBA74"/>
+            <rect x="7" y="38" width="20" height="12" fill="#9333EA"/>
+            <rect x="9" y="50" width="6" height="10" fill="#FDBA74"/>
+            <rect x="19" y="50" width="6" height="10" fill="#FDBA74"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // 4. NAVIGATION & HUD UPDATE
+    // ==========================================
+    function updateHUD() {
+      const pct = Math.min(100, Math.round((state.completedStages.size / (STAGES.length - 1)) * 100));
+      document.getElementById('hud-progress-pct').textContent = `${pct}%`;
+      document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+      document.getElementById('hud-xp').textContent = state.xp;
+      document.getElementById('hud-badges').textContent = state.badges.size;
+
+      const nav = document.getElementById('stage-nav');
+      nav.innerHTML = STAGES.map(s => {
+        const active = !state.overviewMode && state.currentStage === s.id;
+        const done = state.completedStages.has(s.id);
+        return `
+          <button onclick="goToStage(${s.id})"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${
+              active
+                ? 'bg-cyan-400 text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/30'
+                : done
+                  ? 'bg-emerald-950/90 text-emerald-300 border-emerald-500/60 hover:bg-emerald-900'
+                  : 'bg-slate-900/90 text-slate-300 border-slate-700 hover:border-cyan-500/50'
+            }">
+            <span>${done ? '✅' : active ? '🕹️' : '▫️'}</span>
+            <span>${s.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      const footer = document.getElementById('stage-footer');
+      if (state.overviewMode) {
+        footer.classList.add('hidden');
+      } else {
+        footer.classList.remove('hidden');
+        document.getElementById('btn-prev').disabled = state.currentStage === 0;
+        document.getElementById('footer-stage-info').textContent = `Stage ${state.currentStage} / ${STAGES.length - 1} · ${STAGES[state.currentStage].slides}`;
+        document.getElementById('next-btn-label').textContent = state.currentStage === STAGES.length - 1 ? '返回任務封面' : '下一關';
+      }
+    }
+
+    function goToStage(id) {
+      state.overviewMode = false;
+      state.currentStage = id;
+      document.getElementById('mode-icon').textContent = '🗂️';
+      document.getElementById('mode-label').textContent = '12頁總覽';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStage() {
+      if (state.currentStage > 0) goToStage(state.currentStage - 1);
+    }
+
+    function nextStage() {
+      if (state.currentStage < STAGES.length - 1) goToStage(state.currentStage + 1);
+      else goToStage(0);
+    }
+
+    function toggleOverviewMode() {
+      state.overviewMode = !state.overviewMode;
+      document.getElementById('mode-icon').textContent = state.overviewMode ? '🕹️' : '🗂️';
+      document.getElementById('mode-label').textContent = state.overviewMode ? '返回互動闖關' : '12頁總覽';
+      render();
+    }
+
+    // ==========================================
+    // 5. MAIN STAGE RENDERER
+    // ==========================================
+    function render() {
+      updateHUD();
+      const main = document.getElementById('app-main');
+
+      if (state.overviewMode) {
+        main.innerHTML = renderOverview();
+        return;
+      }
+
+      switch (state.currentStage) {
+        case 0: main.innerHTML = renderStage0(); break;
+        case 1: main.innerHTML = renderStage1(); break;
+        case 2: main.innerHTML = renderStage2(); break;
+        case 3: main.innerHTML = renderStage3(); break;
+        case 4: main.innerHTML = renderStage4(); break;
+        case 5: main.innerHTML = renderStage5(); break;
+        case 6: main.innerHTML = renderStage6(); break;
+        case 7: main.innerHTML = renderStage7(); break;
+        case 8: main.innerHTML = renderStage8(); break;
+        case 9: main.innerHTML = renderStage9(); break;
+      }
+    }
+
+    // --- 12-SLIDE OVERVIEW MODE ---
+    function renderOverview() {
+      return `
+        <div class="space-y-6">
+          <div class="arcade-panel rounded-3xl p-6 text-center">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs font-bold">PIXEL_LONDON_QUEST.PPTX · 12 SLIDES</span>
+            <h2 class="font-pixel text-lg sm:text-2xl text-amber-300 mt-3">12 頁簡報總覽導覽模式</h2>
+            <p class="text-slate-300 text-sm mt-2">老師課堂投影或學生自主複習皆可點擊任一投影片卡片，直接傳送至對應的互動關卡！</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${SLIDE_DECK_OVERVIEW.map(item => {
+              const done = state.completedStages.has(item.stageId);
+              return `
+                <div onclick="goToStage(${item.stageId})" class="arcade-panel rounded-2xl p-4 cursor-pointer hover:border-amber-400 hover:-translate-y-1 transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="px-2.5 py-0.5 rounded bg-red-600 text-white text-xs font-extrabold">Slide ${item.slide}</span>
+                      <span class="text-xs font-bold ${done ? 'text-emerald-400' : 'text-slate-400'}">${done ? '✅ 已破關' : 'Stage ' + item.stageId}</span>
+                    </div>
+                    <h3 class="font-bold text-base text-cyan-200">${item.title}</h3>
+                    <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${item.desc}</p>
+                  </div>
+                  <div class="mt-4 pt-2 border-t border-slate-700/80 flex items-center justify-between text-xs font-bold text-amber-300">
+                    <span>傳送至關卡 ${item.stageId}</span>
+                    <span>▶</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- STAGE 0: COVER (Slide 1) ---
+    function renderStage0() {
+      return `
+        <div class="arcade-panel rounded-[2rem] p-6 sm:p-12 text-center relative overflow-hidden min-h-[520px] flex flex-col items-center justify-center">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600/25 border border-red-500 text-red-200 text-xs font-bold tracking-widest uppercase mb-4">
+            <span class="w-2 h-2 rounded-full bg-red-400 animate-ping"></span>
+            LONDON VOXEL RESCUE OPERATION
+          </div>
+
+          <h1 class="font-pixel text-2xl sm:text-4xl lg:text-5xl text-cyan-300 drop-shadow-[0_4px_0_#1E3A8A] leading-snug">
+            CITY QUEST / MISSION 04
+          </h1>
+          <h2 class="text-2xl sm:text-4xl font-black text-white mt-3 tracking-tight">
+            Rescue the Katos <span class="text-amber-300">倫敦迷路救援任務</span>
+          </h2>
+
+          <div class="my-6 animate-voxel-float">
+            ${svgTelephoneBoxAndRoundel()}
+          </div>
+
+          <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-7">
+            Kato 一家三口在倫敦街頭迷路了！準備好啟動你的「英式英語導航系統」，破解地鐵路線、解密英國飯店樓層，並帶他們暢遊休閒島嗎？
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <button onclick="startMission04()" class="pixel-btn px-8 py-4 rounded-2xl bg-slate-900 border-4 border-amber-400 text-amber-300 font-pixel text-sm sm:text-lg animate-blink">
+              [ PRESS START ]
+            </button>
+            <button onclick="speakUK('City Quest Mission 4! Rescue the Katos. Press start!')" class="pixel-btn px-4 py-3.5 rounded-2xl bg-blue-900/80 border border-cyan-400 text-cyan-200 font-bold text-xs sm:text-sm flex items-center gap-2">
+              <span>🇬🇧🔊</span>
+              <span>聽取英式任務簡報</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startMission04() {
+      playArcadeSFX('win');
+      speakUK('Mission 4 start! The Katos are lost!');
+      completeStage(0);
+      goToStage(1);
+    }
+
+    // --- STAGE 1: MISSION ALERT (Slide 2) ---
+    function renderStage1() {
+      const isCorrect = state.alertChoice === 'A';
+      const isWrong = state.alertChoice === 'B';
+
+      return `
+        <div class="space-y-5">
+          <div class="arcade-panel-red rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-pixel text-rose-400">STAGE 01 · MISSION ALERT</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">任務警報：The Katos are lost! What can they do?</h2>
+            </div>
+            <button onclick="speakUK('The Katos are lost! What can they do? A: Ask for help. B: Go swimming.')" class="pixel-btn px-4 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs sm:text-sm">
+              🇬🇧🔊 朗讀警報題目
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: Voxel Lost Scene in London -->
+            <div class="lg:col-span-6 arcade-panel rounded-3xl p-6 text-center relative overflow-hidden">
+              <!-- Street Signs -->
+              <div class="flex justify-center gap-3 mb-4">
+                <span class="px-3 py-1 rounded bg-slate-800 border-2 border-white text-white font-pixel text-[10px] -rotate-3">LONDON ST.</span>
+                <span class="px-3 py-1 rounded bg-slate-800 border-2 border-amber-400 text-amber-300 font-pixel text-[10px] rotate-3">LOST LN.</span>
+              </div>
+
+              <!-- Pixel Question Mark & Sweat Drop -->
+              <div class="flex items-center justify-center gap-6 my-2">
+                <span class="font-pixel text-5xl text-red-500 animate-bounce">?</span>
+                <span class="text-4xl animate-pulse">💧</span>
+              </div>
+
+              <!-- Voxel Katos Family + Double Decker & Phone Booth -->
+              <div class="flex items-end justify-center gap-4 my-4 py-4 px-3 rounded-2xl bg-sky-950/70 border border-sky-500/30">
+                <div class="text-center">
+                  <div class="text-4xl">🚌</div>
+                  <div class="text-[10px] text-red-300 font-bold mt-1">Double-Decker</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-5xl">👨‍👩‍👦</div>
+                  <div class="text-xs font-bold text-amber-300 mt-1">The Katos (迷路中!)</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-4xl">☎️</div>
+                  <div class="text-[10px] text-red-300 font-bold mt-1">Phone Box</div>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-cyan-200">
+                Kato 爸爸、媽媽和小男孩站在 London St. 與 Lost Ln. 交叉口滿頭大汗，不知道飯店在哪裡！
+              </p>
+            </div>
+
+            <!-- Right: Arcade Choice A vs B -->
+            <div class="lg:col-span-6 space-y-4">
+              <button onclick="chooseAlert('A')" class="w-full pixel-btn p-6 rounded-3xl arcade-panel-green text-left flex items-center justify-between group ${isCorrect ? 'ring-4 ring-emerald-400' : ''}">
+                <div class="flex items-center gap-4">
+                  <span class="font-pixel text-2xl sm:text-3xl text-emerald-400">A</span>
+                  <div>
+                    <div class="text-xl sm:text-2xl font-black text-emerald-300">Ask for help. (求救)</div>
+                    <div class="text-xs text-slate-300 mt-1">禮貌地向路人或站務員詢問方向</div>
+                  </div>
+                </div>
+                <span class="text-4xl group-hover:scale-110 transition-transform">🤝</span>
+              </button>
+
+              <button onclick="chooseAlert('B')" class="w-full pixel-btn p-6 rounded-3xl arcade-panel-red text-left flex items-center justify-between group ${isWrong ? 'ring-4 ring-rose-500' : ''}">
+                <div class="flex items-center gap-4">
+                  <span class="font-pixel text-2xl sm:text-3xl text-rose-400">B</span>
+                  <div>
+                    <div class="text-xl sm:text-2xl font-black text-rose-300">Go swimming. (去游泳?!)</div>
+                    <div class="text-xs text-slate-300 mt-1">跳進泰晤士河游泳冷靜一下？！</div>
+                  </div>
+                </div>
+                <span class="text-4xl group-hover:scale-110 transition-transform">🏊</span>
+              </button>
+
+              ${isCorrect ? `
+                <div class="p-5 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 text-emerald-200">
+                  <div class="font-bold text-lg text-emerald-300">✅ 正確決策！Ask for help!</div>
+                  <p class="text-xs sm:text-sm mt-1">迷路時保持冷靜並開口問路（Ask for help）是最棒的做法！已解鎖「冷靜求救員」徽章。</p>
+                  <button onclick="nextStage()" class="mt-3 px-5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+                    前往關卡 2：Dialogue Detective 關鍵字偵探 ▶
+                  </button>
+                </div>
+              ` : isWrong ? `
+                <div class="p-4 rounded-2xl bg-rose-950/90 border border-rose-400 text-rose-200 text-xs sm:text-sm">
+                  🚨 <strong>哈哈！現在在倫敦馬路上不能去游泳啦！</strong> 請重新選擇正確的求救行動。
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function chooseAlert(opt) {
+      state.alertChoice = opt;
+      if (opt === 'A') {
+        playArcadeSFX('win');
+        speakUK('Ask for help! Great choice!');
+        completeStage(1);
+        earnBadge('alert');
+      } else {
+        playArcadeSFX('error');
+        speakUK('Go swimming? Oh no, not on the street!');
+      }
+      render();
+    }
+
+    // --- STAGE 2: DIALOGUE DETECTIVE (Slide 3) ---
+    function renderStage2() {
+      const keywords = [
+        { id: 'metro', word: 'metro', zh: '地鐵 / 地下鐵', icon: '🚇', border: 'border-emerald-400 text-emerald-300', sentence: 'Let us take the metro to the hotel.' },
+        { id: 'lost', word: 'lost', zh: '迷路的', icon: '❓', border: 'border-rose-400 text-rose-300', sentence: 'Excuse me, we are lost.' },
+        { id: 'map', word: 'map', zh: '地圖', icon: '🧭', border: 'border-cyan-400 text-cyan-300', sentence: 'Let us look at the Underground map.' },
+        { id: 'ask', word: 'ask', zh: '詢問 / 請求', icon: '💬', border: 'border-amber-400 text-amber-300', sentence: 'Let us ask the station worker for help.' }
+      ];
+
+      const bothSolved = state.quest1Answer === 'tube_ok' && state.quest2Answer === 'why_ok';
+
+      return `
+        <div class="space-y-5">
+          <div class="arcade-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-pixel text-cyan-400">STAGE 02 · DIALOGUE DETECTIVE</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Dialogue Detective (關鍵字偵探)</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">點擊四個發光關鍵字聆聽英式發音，並破解下方兩道倫敦地鐵偵探任務！</p>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-slate-900 border border-cyan-400/50 text-xs font-bold text-cyan-300">
+              已偵測關鍵字：${state.keywordsHeard.size} / 4
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: 4 Glowing Keyword Buttons + Detective Quests -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                ${keywords.map(k => {
+                  const heard = state.keywordsHeard.has(k.id);
+                  return `
+                    <button onclick="inspectKeyword('${k.id}')" class="pixel-btn p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 ${k.border} text-left flex flex-col justify-between">
+                      <div class="flex items-center justify-between">
+                        <span class="font-pixel text-sm sm:text-base">[ ${k.word} ]</span>
+                        <span class="text-2xl">${k.icon}</span>
+                      </div>
+                      <div class="mt-3 flex items-center justify-between text-xs">
+                        <span class="text-slate-300 font-bold">${k.zh}</span>
+                        <span>${heard ? '✅' : '🔊'}</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Quest 1 & Quest 2 -->
+              <div class="arcade-panel-yellow rounded-3xl p-5 space-y-4">
+                <!-- Quest 1 -->
+                <div>
+                  <div class="font-bold text-sm sm:text-base text-amber-300 flex items-center justify-between">
+                    <span>🔎 Quest 1: What is the Tube?</span>
+                    <button onclick="speakUK('What is the Tube?')" class="text-xs text-cyan-300 underline">🔊 聽題目</button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                    <button onclick="answerDetective(1, 'tube_ok')" class="p-2.5 rounded-xl text-xs font-bold border text-left transition ${
+                      state.quest1Answer === 'tube_ok' ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-600 hover:border-amber-300'
+                    }">
+                      🚇 The London Underground (倫敦地鐵)
+                    </button>
+                    <button onclick="answerDetective(1, 'wrong')" class="p-2.5 rounded-xl text-xs font-bold border text-left transition ${
+                      state.quest1Answer === 'wrong' ? 'bg-rose-500/30 border-rose-400 text-rose-200' : 'bg-slate-800 border-slate-600 hover:border-amber-300'
+                    }">
+                      🛁 A big bathtub (大浴缸)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Quest 2 -->
+                <div class="pt-3 border-t border-slate-700">
+                  <div class="font-bold text-sm sm:text-base text-amber-300 flex items-center justify-between">
+                    <span>🔎 Quest 2: Why do they take the metro?</span>
+                    <button onclick="speakUK('Why do they take the metro?')" class="text-xs text-cyan-300 underline">🔊 聽題目</button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                    <button onclick="answerDetective(2, 'why_ok')" class="p-2.5 rounded-xl text-xs font-bold border text-left transition ${
+                      state.quest2Answer === 'why_ok' ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-600 hover:border-amber-300'
+                    }">
+                      🧭 Because they are lost and want to get to the hotel fast.
+                    </button>
+                    <button onclick="answerDetective(2, 'wrong')" class="p-2.5 rounded-xl text-xs font-bold border text-left transition ${
+                      state.quest2Answer === 'wrong' ? 'bg-rose-500/30 border-rose-400 text-rose-200' : 'bg-slate-800 border-slate-600 hover:border-amber-300'
+                    }">
+                      😴 Because they want to sleep on the train.
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Voxel London Tube Train Visual -->
+            <div class="lg:col-span-5 arcade-panel rounded-3xl p-6 text-center">
+              <div class="text-xs font-pixel text-cyan-300 mb-3">LONDON UNDERGROUND · THE TUBE</div>
+              <svg viewBox="0 0 320 220" class="w-full max-w-sm mx-auto animate-voxel-float">
+                <!-- Track -->
+                <line x1="10" y1="195" x2="310" y2="155" stroke="#38BDF8" stroke-width="4"/>
+                <!-- Voxel Tube Train -->
+                <polygon points="40,165 130,185 130,85 40,70" fill="#DC2626"/>
+                <polygon points="130,185 290,145 290,55 130,85" fill="#F8FAFC"/>
+                <polygon points="40,70 130,85 290,55 200,42" fill="#1D4ED8"/>
+                <!-- Blue Bottom Stripe -->
+                <polygon points="130,185 290,145 290,130 130,168" fill="#1D4ED8"/>
+                <!-- Red Doors -->
+                <polygon points="175,160 198,154 198,82 175,87" fill="#DC2626"/>
+                <polygon points="240,144 262,138 262,70 240,75" fill="#DC2626"/>
+                <!-- Glowing Open Door Light -->
+                <polygon points="180,156 193,152 193,86 180,89" fill="#FEF08A"/>
+                <!-- Front Windows & Headlights -->
+                <polygon points="52,120 80,126 80,86 52,81" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                <polygon points="90,128 118,134 118,92 90,87" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                <rect x="54" y="148" width="12" height="8" fill="#FEF08A"/>
+                <rect x="102" y="158" width="12" height="8" fill="#FEF08A"/>
+              </svg>
+
+              <p class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
+                💡 <strong>英國文化小百科：</strong>倫敦地鐵（London Underground）因為隧道呈現圓管狀，英國人都親切地稱它為 <span class="text-amber-300 font-bold">"the Tube"</span>！
+              </p>
+
+              ${bothSolved ? `
+                <button onclick="nextStage()" class="mt-4 w-full py-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">
+                  🎉 偵探任務完成！前往關卡 3：路線導航 ▶
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function inspectKeyword(id) {
+      const mapWords = {
+        metro: 'Metro. Let us take the metro.',
+        lost: 'Lost. We are lost.',
+        map: 'Map. Look at the map.',
+        ask: 'Ask. Ask for help.'
+      };
+      state.keywordsHeard.add(id);
+      playArcadeSFX('coin');
+      speakUK(mapWords[id], true);
+      checkDetectiveComplete();
+      render();
+    }
+
+    function answerDetective(qNum, val) {
+      if (qNum === 1) state.quest1Answer = val;
+      if (qNum === 2) state.quest2Answer = val;
+
+      if (val.endsWith('_ok')) {
+        playArcadeSFX('win');
+        speakUK(qNum === 1 ? 'Correct! The Tube is the London Underground.' : 'Correct! They take the metro because they are lost.');
+      } else {
+        playArcadeSFX('error');
+        speakUK('Not quite! Try again.');
+      }
+      checkDetectiveComplete();
+      render();
+    }
+
+    function checkDetectiveComplete() {
+      if (state.quest1Answer === 'tube_ok' && state.quest2Answer === 'why_ok') {
+        completeStage(2);
+        earnBadge('detective');
+      }
+    }
+
+    // --- STAGE 3: FIND THE ROUTE (Slide 4) ---
+    function renderStage3() {
+      const maps = {
+        1: {
+          title: 'Map 1: To May Fair Hotel',
+          tokens: [
+            { text: 'Exit the Tube station.', isDir: false },
+            { text: 'Go straight', isDir: true, id: 'm1_1' },
+            { text: 'for two blocks.', isDir: false },
+            { text: 'Turn left', isDir: true, id: 'm1_2' },
+            { text: 'on Green Park Road.', isDir: false },
+            { text: 'The hotel is', isDir: false },
+            { text: 'across from', isDir: true, id: 'm1_3' },
+            { text: 'the red phone box.', isDir: false }
+          ]
+        },
+        2: {
+          title: 'Map 2: To the London Eye',
+          tokens: [
+            { text: 'Walk along', isDir: true, id: 'm2_1' },
+            { text: 'River Thames.', isDir: false },
+            { text: 'Turn right', isDir: true, id: 'm2_2' },
+            { text: 'at the big bridge.', isDir: false },
+            { text: 'It is', isDir: false },
+            { text: 'next to', isDir: true, id: 'm2_3' },
+            { text: 'the park.', isDir: false }
+          ]
+        }
+      };
+
+      const curMap = maps[state.routeMap];
+      const foundSet = state.underlinedWords[state.routeMap];
+      const totalDirs = curMap.tokens.filter(t => t.isDir).length;
+      const progressSteps = foundSet.size;
+
+      return `
+        <div class="space-y-5">
+          <div class="arcade-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-pixel text-emerald-400">STAGE 03 · FIND THE ROUTE</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Find the route (路線導航啟動)</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Core Task: <strong>Underline the direction words (點擊畫出方向指示詞)</strong>，點亮體素街道上的綠色導航箭頭！</p>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="switchRouteMap(1)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+                state.routeMap === 1 ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-800 text-slate-300 border-slate-600'
+              }">
+                🗺️ Map 1 ${state.underlinedWords[1].size === 3 ? '✅' : ''}
+              </button>
+              <button onclick="switchRouteMap(2)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+                state.routeMap === 2 ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-800 text-slate-300 border-slate-600'
+              }">
+                🗺️ Map 2 ${state.underlinedWords[2].size === 3 ? '✅' : ''}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: Blue & Yellow Voxel City Grid with Glowing Green Arrow -->
+            <div class="lg:col-span-6 arcade-panel rounded-3xl p-4 sm:p-5">
+              <div class="flex items-center justify-between text-xs font-bold mb-2">
+                <span class="text-cyan-300">${curMap.title}</span>
+                <span class="text-emerald-400">導航能量：${progressSteps} / ${totalDirs}</span>
+              </div>
+
+              <svg viewBox="0 0 420 290" class="w-full h-auto rounded-2xl bg-[#1E293B] border border-cyan-500/40">
+                <!-- Isometric Streets -->
+                <polygon points="30,240 240,120 270,138 60,258" fill="#334155"/>
+                <polygon points="180,155 370,250 395,232 205,137" fill="#334155"/>
+                <polygon points="220,130 350,55 380,72 250,147" fill="#334155"/>
+
+                <!-- Blue & Yellow Voxel Blocks (Matching Slide 4 aesthetic!) -->
+                <g>
+                  <polygon points="90,160 55,140 55,105 90,125" fill="#1D4ED8"/>
+                  <polygon points="90,160 125,140 125,105 90,125" fill="#2563EB"/>
+                  <polygon points="90,125 55,105 90,85 125,105" fill="#FACC15"/>
+                </g>
+                <g>
+                  <polygon points="175,115 140,95 140,60 175,80" fill="#1D4ED8"/>
+                  <polygon points="175,115 210,95 210,60 175,80" fill="#2563EB"/>
+                  <polygon points="175,80 140,60 175,40 210,60" fill="#FACC15"/>
+                </g>
+                <g>
+                  <polygon points="315,175 280,155 280,120 315,140" fill="#1D4ED8"/>
+                  <polygon points="315,175 350,155 350,120 315,140" fill="#2563EB"/>
+                  <polygon points="315,140 280,120 315,100 350,120" fill="#FACC15"/>
+                </g>
+
+                <!-- Destination Marker -->
+                <circle cx="345" cy="70" r="16" fill="#F43F5E" stroke="#FFF" stroke-width="2"/>
+                <text x="345" y="75" text-anchor="middle" font-size="14">🏁</text>
+
+                <!-- Progressive Neon Green Navigation Route -->
+                ${progressSteps >= 1 ? `
+                  <line x1="55" y1="242" x2="210" y2="152" stroke="#10B981" stroke-width="10" stroke-linecap="round" class="route-glow-line"/>
+                ` : ''}
+                ${progressSteps >= 2 ? `
+                  <line x1="210" y1="152" x2="290" y2="105" stroke="#10B981" stroke-width="10" stroke-linecap="round" class="route-glow-line"/>
+                ` : ''}
+                ${progressSteps >= 3 ? `
+                  <line x1="290" y1="105" x2="345" y2="72" stroke="#34D399" stroke-width="11" stroke-linecap="round" class="route-glow-line"/>
+                  <text x="345" y="45" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="800">ARRIVED!</text>
+                ` : ''}
+              </svg>
+            </div>
+
+            <!-- Right: Interactive Underline Direction Words Task -->
+            <div class="lg:col-span-6 arcade-panel-yellow rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs">
+                  ✏️ 點擊句子中的「方向指示詞」畫底線！
+                </span>
+                <button onclick="speakCurrentRoute()" class="text-xs font-bold text-cyan-300 hover:underline">
+                  🇬🇧🔊 朗讀整段路線
+                </button>
+              </div>
+
+              <!-- Clickable Sentence Tokens -->
+              <div class="p-5 rounded-2xl bg-slate-950/90 border border-slate-700 leading-loose text-lg sm:text-xl font-bold flex flex-wrap gap-2">
+                ${curMap.tokens.map((tok, idx) => {
+                  const isFound = tok.isDir && foundSet.has(tok.id);
+                  return `
+                    <button onclick="clickRouteToken(${idx})"
+                      class="px-2.5 py-1 rounded-lg transition ${
+                        isFound
+                          ? 'bg-emerald-500/25 text-emerald-300 border-b-4 border-emerald-400 shadow-sm'
+                          : 'bg-slate-800/80 text-white hover:bg-slate-700 border-b-2 border-transparent'
+                      }">
+                      ${tok.text}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="text-xs text-slate-300">
+                💡 <strong>提示：</strong>尋找像 <code class="text-emerald-300">Go straight</code>、<code class="text-emerald-300">Turn left</code>、<code class="text-emerald-300">Turn right</code>、<code class="text-emerald-300">Walk along</code>、<code class="text-emerald-300">across from</code>、<code class="text-emerald-300">next to</code> 這類指示方向與位置的片語！
+              </div>
+
+              ${state.underlinedWords[1].size === 3 && state.underlinedWords[2].size === 3 ? `
+                <div class="p-4 rounded-2xl bg-emerald-950/90 border border-emerald-400 text-emerald-200">
+                  <div class="font-bold text-base text-emerald-300">🧭 兩張路線圖全數導航成功！</div>
+                  <button onclick="nextStage()" class="mt-2 px-5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+                    前往關卡 4：Hotel Surprise 飯店驚魂 ▶
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchRouteMap(m) {
+      state.routeMap = m;
+      render();
+    }
+
+    function speakCurrentRoute() {
+      const txt = state.routeMap === 1
+        ? 'Exit the Tube station. Go straight for two blocks. Turn left on Green Park Road. The hotel is across from the red phone box.'
+        : 'Walk along River Thames. Turn right at the big bridge. It is next to the park.';
+      speakUK(txt, true);
+    }
+
+    function clickRouteToken(idx) {
+      const maps = {
+        1: [
+          { text: 'Exit the Tube station.', isDir: false },
+          { text: 'Go straight', isDir: true, id: 'm1_1' },
+          { text: 'for two blocks.', isDir: false },
+          { text: 'Turn left', isDir: true, id: 'm1_2' },
+          { text: 'on Green Park Road.', isDir: false },
+          { text: 'The hotel is', isDir: false },
+          { text: 'across from', isDir: true, id: 'm1_3' },
+          { text: 'the red phone box.', isDir: false }
+        ],
+        2: [
+          { text: 'Walk along', isDir: true, id: 'm2_1' },
+          { text: 'River Thames.', isDir: false },
+          { text: 'Turn right', isDir: true, id: 'm2_2' },
+          { text: 'at the big bridge.', isDir: false },
+          { text: 'It is', isDir: false },
+          { text: 'next to', isDir: true, id: 'm2_3' },
+          { text: 'the park.', isDir: false }
+        ]
+      };
+      const tok = maps[state.routeMap][idx];
+      if (!tok) return;
+
+      if (tok.isDir) {
+        playArcadeSFX('coin');
+        speakUK(tok.text, true);
+        if (!state.underlinedWords[state.routeMap].has(tok.id)) {
+          state.underlinedWords[state.routeMap].add(tok.id);
+          addXP(10);
+        }
+        if (state.underlinedWords[1].size === 3 && state.underlinedWords[2].size === 3) {
+          completeStage(3);
+          earnBadge('navigator');
+        }
+      } else {
+        playArcadeSFX('error');
+        showToast('🔍', '這不是方向指示詞喔！', '請點擊告訴我們「往哪個方向走或位置」的片語。');
+      }
+      render();
+    }
+
+    // --- STAGE 4: HOTEL SURPRISE & UK FLOORS (Slides 5-6) ---
+    function renderStage4() {
+      const floors = [
+        { level: '3F', uk: '2nd floor', tw: '台灣 3 樓', room: 'Room 201', color: 'border-cyan-400 bg-cyan-950/60' },
+        { level: '2F', uk: 'first floor (= 樓上一層)', tw: '台灣 2 樓', room: 'Room 101', color: 'border-amber-400 bg-amber-950/60' },
+        { level: '1F', uk: 'ground floor (地面樓層)', tw: '台灣 1 樓 (大廳)', room: 'Lobby / Reception', color: 'border-rose-400 bg-rose-950/60' }
+      ];
+
+      return `
+        <div class="space-y-5">
+          <div class="arcade-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-pixel text-amber-400">STAGE 04 · HOTEL SURPRISE & UK FLOORS</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Hotel Surprise (飯店驚魂：英式樓層解密)</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Kato 爸爸拿著 <strong>Room 101</strong> 房卡困惑地說：「我們現在不是在一樓嗎？」快幫他找出正確樓層！</p>
+            </div>
+            <button onclick="speakUK('Where is Room 101? In the UK, the ground floor is level 1, so Room 101 is on the first floor, which is the second floor in Taiwan!')" class="pixel-btn px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+              🇬🇧🔊 聽取文化解密
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: May Fair Hotel Reception Scene -->
+            <div class="lg:col-span-5 arcade-panel rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-bold">🏨 MAY FAIR HOTEL · LONDON</span>
+                <span class="text-xl">🇬🇧</span>
+              </div>
+
+              <!-- Dialogue Bubbles -->
+              <div class="p-4 rounded-2xl bg-white text-slate-900 border-4 border-slate-300 shadow-lg relative">
+                <div class="text-[11px] font-extrabold text-rose-600">👨 Kato Dad (困惑中 !):</div>
+                <div class="font-pixel text-sm sm:text-base mt-1">"Where is Room 101?"</div>
+                <div class="text-xs text-slate-600 mt-1">（心想：我們現在不是在一樓嗎？怎麼找不到 101 號房？）</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-sky-950 border-2 border-cyan-400 text-cyan-100">
+                <div class="text-xs font-bold text-cyan-300">🛎️ 櫃台人員提示 (Receptionist):</div>
+                <p class="text-xs sm:text-sm mt-1 leading-relaxed">
+                  "Welcome to London! In the UK, the street level is called the <strong class="text-amber-300">ground floor</strong>. Your room, Room 101, is on the <strong class="text-emerald-300">first floor</strong> (樓上一層)!"
+                </p>
+              </div>
+
+              <!-- Key Card Action -->
+              <div class="p-4 rounded-2xl bg-slate-900 border-2 border-dashed border-amber-400 text-center">
+                <div class="text-xs font-bold text-amber-300 mb-2">🔑 任務操作：請點擊右側建築剖面圖中「Room 101 真正所在的樓層」！</div>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-pixel text-xs">
+                  <span>KEY CARD:</span>
+                  <span>ROOM 101</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Interactive 3-Story Voxel Hotel Cutaway -->
+            <div class="lg:col-span-7 arcade-panel-yellow rounded-3xl p-5 sm:p-6">
+              <div class="text-center text-xs font-bold text-slate-300 mb-4">
+                👇 點擊任一樓層聆聽英式英文發音，並送出 Room 101 房卡！
+              </div>
+
+              <div class="space-y-3">
+                ${floors.map(f => {
+                  const isSolvedFloor = state.hotelSolved && f.level === '2F';
+                  return `
+                    <div onclick="selectHotelFloor('${f.level}')"
+                      class="p-4 rounded-2xl border-2 cursor-pointer transition-all hover:scale-[1.01] flex flex-wrap items-center justify-between gap-3 ${f.color} ${
+                        isSolvedFloor ? 'ring-4 ring-emerald-400' : ''
+                      }">
+                      <!-- Left: Taiwan Floor Tag -->
+                      <div class="flex items-center gap-3">
+                        <span class="font-pixel text-base sm:text-lg px-3 py-2 rounded-xl bg-slate-950 text-cyan-300 border border-cyan-400">
+                          ${f.level}
+                        </span>
+                        <div>
+                          <div class="text-xs text-slate-300">${f.tw}</div>
+                          <div class="text-sm font-bold text-white flex items-center gap-2">
+                            <span>🛏️ ${f.room}</span>
+                            ${isSolvedFloor ? '<span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 text-xs font-extrabold">✅ ROOM 101 抵達！</span>' : ''}
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Right: UK Floor Name -->
+                      <div class="px-3.5 py-2 rounded-xl bg-red-950/90 border border-red-400 text-right">
+                        <div class="text-[10px] font-bold text-red-300 uppercase">UK ENGLISH</div>
+                        <div class="font-bold text-sm sm:text-base text-white">UK: ${f.uk} 🔊</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              ${state.hotelSolved ? `
+                <div class="mt-5 p-4 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-200">
+                  <div class="font-bold text-base sm:text-lg text-emerald-300">
+                    🎉 解答成功！Room 101 其實在台灣的「2 樓」（UK: first floor）！
+                  </div>
+                  <p class="text-xs text-slate-200 mt-1">Kato 一家順利入住飯店放好行李，準備出發前往休閒島放鬆囉！</p>
+                  <button onclick="nextStage()" class="mt-3 px-5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+                    前往關卡 5：解鎖休閒地圖 (Go + V-ing) ▶
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectHotelFloor(level) {
+      if (level === '1F') {
+        playArcadeSFX('error');
+        speakUK('Ground floor! That is the lobby.');
+        showToast('🏨', '這是 Ground Floor (地面樓層)！', '英國的 1 樓大廳叫做 ground floor，再往上一層才是 first floor (101房) 喔！');
+      } else if (level === '2F') {
+        state.hotelSolved = true;
+        playArcadeSFX('win');
+        speakUK('First floor! Correct! Room 101 is on the first floor.');
+        completeStage(4);
+        earnBadge('ukfloor');
+      } else {
+        playArcadeSFX('error');
+        speakUK('Second floor! Too high, that is Room 201.');
+        showToast('⬆️', '太高囉！這是 UK 2nd floor (台灣 3 樓)', 'Room 101 在下一層的 UK first floor！');
+      }
+      render();
+    }
+
+    // --- STAGE 5: FREE-TIME CHALLENGE (Slides 7-8) ---
+    function renderStage5() {
+      const activeAct = LEISURE_ACTIVITIES.find(a => a.id === state.activeActivityId) || LEISURE_ACTIVITIES[0];
+
+      return `
+        <div class="space-y-5">
+          <div class="arcade-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-pixel text-amber-300">STAGE 05 · FREE-TIME CHALLENGE (P.101)</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">救援成功！解鎖休閒地圖 & 活動指令集 (Go + V-ing)</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">點擊下方 7 個休閒活動指令卡，聆聽英式發音並學習 <code class="text-amber-300 font-bold">Go + V-ing</code> 拼字規則！（已解鎖 ${state.unlockedActivities.size} / 7）</p>
+            </div>
+          </div>
+
+          <!-- Grammar Rule Spotlight Banner -->
+          <div class="arcade-panel-yellow rounded-3xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-slate-900 border-2 border-amber-400 flex items-center justify-center text-4xl shrink-0">
+                ${activeAct.icon}
+              </div>
+              <div>
+                <div class="text-xs font-bold text-amber-300 uppercase">ACTIVE GRAMMAR CARD · ${activeAct.zone}</div>
+                <div class="text-2xl sm:text-3xl font-black text-white">${activeAct.phrase} <span class="text-base font-bold text-cyan-300">(${activeAct.zh})</span></div>
+                <div class="text-xs sm:text-sm text-emerald-300 mt-1">✏️ 動詞變化：<span class="font-bold">${activeAct.verb}</span> — ${activeAct.note}</div>
+              </div>
+            </div>
+            <button onclick="speakUK('${activeAct.phrase}')" class="pixel-btn px-5 py-3 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-sm shrink-0">
+              🇬🇧🔊 朗讀片語
+            </button>
+          </div>
+
+          <!-- 7 Leisure Activity Cards Grid (Mountain, Shopping, Water zones) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${LEISURE_ACTIVITIES.map(act => {
+              const unlocked = state.unlockedActivities.has(act.id);
+              const isSelected = state.activeActivityId === act.id;
+              return `
+                <div onclick="selectLeisureActivity('${act.id}')"
+                  class="pixel-btn p-4 rounded-2xl cursor-pointer border-2 transition flex flex-col justify-between ${
+                    isSelected
+                      ? 'bg-cyan-950/90 border-cyan-400 shadow-lg shadow-cyan-500/20'
+                      : unlocked
+                        ? 'bg-slate-900/90 border-emerald-500/60'
+                        : 'bg-slate-900/80 border-slate-700 hover:border-amber-400'
+                  }">
+                  <div class="flex items-center justify-between">
+                    <span class="text-3xl">${act.icon}</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded ${unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                      ${unlocked ? '✅ 已解鎖' : '🔊 點擊學習'}
+                    </span>
+                  </div>
+                  <div class="mt-3">
+                    <div class="text-lg font-black text-white">${act.phrase}</div>
+                    <div class="text-xs text-amber-300 font-bold">${act.zh}</div>
+                    <div class="text-[11px] text-slate-400 mt-1">${act.zone}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectLeisureActivity(id) {
+      const act = LEISURE_ACTIVITIES.find(a => a.id === id);
+      if (!act) return;
+      state.activeActivityId = id;
+      playArcadeSFX('coin');
+      speakUK(act.phrase, true);
+
+      if (!state.unlockedActivities.has(id)) {
+        state.unlockedActivities.add(id);
+        addXP(8);
+      }
+      if (state.unlockedActivities.size === LEISURE_ACTIVITIES.length) {
+        completeStage(5);
+        earnBadge('leisure');
+      }
+      render();
+    }
+
+    // --- STAGE 6: CHARADES (Slide 9) ---
+    function renderStage6() {
+      const targetIdx = state.charadeOrder[state.charadeIndex % state.charadeOrder.length];
+      const targetAct = LEISURE_ACTIVITIES[targetIdx];
+
+      // Build 3 options including the correct one
+      const distractor1 = LEISURE_ACTIVITIES[(targetIdx + 1) % LEISURE_ACTIVITIES.length];
+      const distractor2 = LEISURE_ACTIVITIES[(targetIdx + 3) % LEISURE_ACTIVITIES.length];
+      const options = [targetAct, distractor1, distractor2].sort((a, b) => a.id.localeCompare(b.id));
+
+      return `
+        <div class="space-y-5">
+          <div class="arcade-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-pixel text-amber-400">STAGE 06 · ARCADE CHARADES</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Charades (肢體猜猜看)</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Rule: <strong>Act it out. No Chinese!</strong> 觀察 Player 1 的體素剪影動作，選出正確的英語問句！（連對 3 題過關）</p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-amber-400/20 border border-amber-400 text-amber-300 font-pixel text-xs">
+              STREAK 連勝: ${state.charadeStreak} / 3
+            </div>
+          </div>
+
+          <!-- Split Battle Arena (Matching Slide 9) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <!-- PLAYER 1: Silhouette Action -->
+            <div class="rounded-3xl p-6 bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 border-4 border-purple-400 shadow-xl flex flex-col items-center justify-between text-center relative overflow-hidden">
+              <div class="w-full flex justify-between items-center">
+                <span class="font-pixel text-xs text-purple-300 bg-purple-900/80 px-3 py-1 rounded">PLAYER 1</span>
+                <span class="font-pixel text-sm text-amber-400">ACT!</span>
+              </div>
+
+              <div class="my-6">
+                <div class="w-36 h-36 rounded-full bg-purple-500/20 border-4 border-dashed border-amber-300 flex items-center justify-center text-7xl animate-charade shadow-[0_0_30px_rgba(168,85,247,0.5)]">
+                  ${targetAct.icon}
+                </div>
+                <div class="mt-4 font-pixel text-xs text-cyan-300">Guess my action!</div>
+              </div>
+
+              <div class="text-xs text-purple-200 bg-black/30 px-4 py-2 rounded-xl">
+                提示區域：${targetAct.zone}
+              </div>
+            </div>
+
+            <!-- PLAYER 2: Guess Question Options -->
+            <div class="rounded-3xl p-6 bg-gradient-to-br from-slate-900 to-cyan-950 border-4 border-cyan-400 shadow-xl flex flex-col justify-between">
+              <div class="flex justify-between items-center mb-4">
+                <span class="font-pixel text-xs text-cyan-300 bg-cyan-950 px-3 py-1 rounded border border-cyan-500">PLAYER 2</span>
+                <span class="text-2xl">🧐❓</span>
+              </div>
+
+              <div class="space-y-3">
+                <div class="text-xs font-bold text-amber-300 uppercase">點擊你的猜測問句 (Guess)：</div>
+                ${options.map(opt => {
+                  const vIng = opt.phrase.replace('go ', '');
+                  const question = `Are you going ${vIng}?`;
+                  return `
+                    <button onclick="guessCharade('${opt.id}')" class="w-full pixel-btn p-4 rounded-2xl bg-slate-950 hover:bg-cyan-950 border-2 border-cyan-400/70 text-left flex items-center justify-between">
+                      <span class="font-bold text-base sm:text-lg text-white">"${question}"</span>
+                      <span class="text-xs text-cyan-300">🔊</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Answer Feedback Box -->
+              <div class="mt-5 p-4 rounded-2xl bg-black/70 border-2 border-amber-400 font-pixel text-xs sm:text-sm">
+                <div class="text-amber-300">Guess: Are you going [V-ing]?</div>
+                <div class="mt-2 ${state.charadeFeedback ? (state.charadeFeedback.correct ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-300'}">
+                  Answer: ${state.charadeFeedback ? state.charadeFeedback.msg : 'Yes! / No!'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function guessCharade(chosenId) {
+      const targetIdx = state.charadeOrder[state.charadeIndex % state.charadeOrder.length];
+      const targetAct = LEISURE_ACTIVITIES[targetIdx];
+      const chosenAct = LEISURE_ACTIVITIES.find(a => a.id === chosenId);
+      const vIng = chosenAct.phrase.replace('go ', '');
+
+      if (chosenId === targetAct.id) {
+        state.charadeStreak += 1;
+        state.charadeFeedback = { correct: true, msg: `Yes! I am going ${vIng}! 🎉` };
+        playArcadeSFX('win');
+        speakUK(`Are you going ${vIng}? Yes!`, true);
+        addXP(15);
+
+        if (state.charadeStreak >= 3) {
+          completeStage(6);
+          earnBadge('charades');
+        }
+        setTimeout(() => {
+          state.charadeIndex += 1;
+          state.charadeFeedback = null;
+          render();
+        }, 1200);
+      } else {
+        state.charadeStreak = 0;
+        state.charadeFeedback = { correct: false, msg: `No! Try again! 😅` };
+        playArcadeSFX('error');
+        speakUK(`Are you going ${vIng}? No!`, true);
+      }
+      render();
+    }
+
+    // --- STAGE 7: ROLE PLAY (Slide 10) ---
+    function renderStage7() {
+      const places = [
+        { en: 'the Underground station', zh: '地鐵站' },
+        { en: 'May Fair Hotel', zh: '梅菲爾飯店' },
+        { en: 'the London Eye', zh: '倫敦眼' },
+        { en: 'the telephone box', zh: '紅色電話亭' }
+      ];
+
+      const lineA1 = `Excuse me. How do I get to ${state.rpPlace}?`;
+      const lineB = `Go straight. Turn ${state.rpTurn}.`;
+      const lineA2 = `Thank you!`;
+
+      return `
+        <div class="space-y-5">
+          <div class="arcade-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-pixel text-cyan-400">STAGE 07 · STREET ROLE PLAY</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Role play (實境挑戰：指路達人)</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">選擇目的地與轉彎方向，完成倫敦街頭問路對話並點擊播放角色扮演！</p>
+            </div>
+            <button onclick="playFullRolePlay()" class="pixel-btn px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+              ▶️ 播放完整雙人對話
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: Builders -->
+            <div class="lg:col-span-5 arcade-panel-yellow rounded-3xl p-5 space-y-4">
+              <div>
+                <div class="text-xs font-bold text-amber-300 mb-2">1️⃣ 選擇你想去的目的地 (Place)：</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${places.map(p => `
+                    <button onclick="setRolePlay('place', '${p.en}')" class="p-2.5 rounded-xl text-xs font-bold border text-left transition ${
+                      state.rpPlace === p.en ? 'bg-cyan-400 text-slate-950 border-cyan-200' : 'bg-slate-900 text-slate-200 border-slate-700'
+                    }">
+                      <div>${p.en}</div>
+                      <div class="text-[10px] opacity-80">${p.zh}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs font-bold text-amber-300 mb-2">2️⃣ 選擇指路轉彎方向 (Direction)：</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="setRolePlay('turn', 'left')" class="p-3 rounded-xl text-xs font-bold border transition ${
+                    state.rpTurn === 'left' ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-200 border-slate-700'
+                  }">
+                    ↩️ Turn left (左轉)
+                  </button>
+                  <button onclick="setRolePlay('turn', 'right')" class="p-3 rounded-xl text-xs font-bold border transition ${
+                    state.rpTurn === 'right' ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-200 border-slate-700'
+                  }">
+                    ↪️ Turn right (右轉)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Retro RPG Dialogue Box (Matching Slide 10) -->
+            <div class="lg:col-span-7 arcade-panel rounded-3xl p-6 space-y-4">
+              <div class="text-center">
+                <span class="font-pixel text-2xl text-amber-400 animate-bounce inline-block">?</span>
+                <div class="text-5xl my-1">🧍‍♂️</div>
+                <div class="text-xs text-slate-400">London Street Voxel Citizen</div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-black border-4 border-white font-mono space-y-3 text-base sm:text-lg shadow-2xl">
+                <div onclick="speakUK('${lineA1}')" class="cursor-pointer hover:bg-slate-900 p-2 rounded-lg transition flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-cyan-400 font-black">A:</span>
+                    <span>Excuse me. How do I get to <span class="text-amber-300 underline font-bold">${state.rpPlace}</span>?</span>
+                  </div>
+                  <span class="text-sm">🔊</span>
+                </div>
+
+                <div onclick="speakUK('${lineB}')" class="cursor-pointer hover:bg-slate-900 p-2 rounded-lg transition flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-amber-400 font-black">B:</span>
+                    <span>Go straight. Turn <span class="text-emerald-300 underline font-bold">${state.rpTurn}</span>.</span>
+                  </div>
+                  <span class="text-sm">🔊</span>
+                </div>
+
+                <div onclick="speakUK('${lineA2}')" class="cursor-pointer hover:bg-slate-900 p-2 rounded-lg transition flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-cyan-400 font-black">A:</span>
+                    <span>Thank you!</span>
+                  </div>
+                  <span class="text-sm">🔊</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setRolePlay(type, val) {
+      if (type === 'place') state.rpPlace = val;
+      if (type === 'turn') state.rpTurn = val;
+      playArcadeSFX('blip');
+      render();
+    }
+
+    function playFullRolePlay() {
+      const full = `Excuse me. How do I get to ${state.rpPlace}? ... Go straight. Turn ${state.rpTurn}. ... Thank you!`;
+      playArcadeSFX('win');
+      speakUK(full, true);
+      completeStage(7);
+      earnBadge('roleplay');
+      render();
+    }
+
+    // --- STAGE 8: EXIT TICKET / SAVE GAME (Slide 11) ---
+    function renderStage8() {
+      const items = [
+        { key: 'q1', num: '1.', zh: '迷路的 →', correct: 'lost', options: ['lost', 'left', 'last'] },
+        { key: 'q2', num: '2.', zh: '慢跑 →', correct: 'jogging', options: ['jogging', 'sailing', 'surfing'] },
+        { key: 'q3', num: '3.', zh: 'UK 地面樓層 →', correct: 'ground floor', options: ['first floor', 'ground floor', '2nd floor'] }
+      ];
+
+      const allRight =
+        state.exitSubmitted &&
+        state.exitAnswers.q1 === 'lost' &&
+        state.exitAnswers.q2 === 'jogging' &&
+        state.exitAnswers.q3 === 'ground floor';
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="ticket-border rounded-[2rem] p-6 sm:p-10">
+            <div class="text-center mb-6">
+              <span class="font-pixel text-xs text-cyan-300">STAGE 08 · SAVE GAME CHECKPOINT</span>
+              <h2 class="text-2xl sm:text-4xl font-black text-amber-300 mt-2">
+                任務結算：Exit ticket (Save Game)
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">請點選三道通關單字的正確英文，完成存檔並護送 Kato 一家前往倫敦眼慶祝！</p>
+            </div>
+
+            <div class="space-y-4">
+              ${items.map(it => {
+                const chosen = state.exitAnswers[it.key];
+                const ok = chosen === it.correct;
+                return `
+                  <div class="p-4 rounded-2xl bg-slate-950/90 border-2 ${
+                    state.exitSubmitted ? (ok ? 'border-emerald-400' : 'border-rose-500') : 'border-cyan-500/40'
+                  }">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <div class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                        <span class="text-cyan-300">${it.num}</span>
+                        <span>${it.zh}</span>
+                        <span class="font-pixel text-sm sm:text-base text-emerald-400">[ ${chosen || '__'} ]</span>
+                      </div>
+                      ${state.exitSubmitted ? `
+                        <span class="text-xs font-bold ${ok ? 'text-emerald-400' : 'text-rose-400'}">
+                          ${ok ? '✅ SAVED!' : `❌ 正解：${it.correct}`}
+                        </span>
+                      ` : ''}
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                      ${it.options.map(opt => `
+                        <button onclick="pickExitTicket('${it.key}', '${opt}')"
+                          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+                            chosen === opt
+                              ? 'bg-emerald-400 text-slate-950 border-emerald-200'
+                              : 'bg-slate-800 text-slate-200 border-slate-600 hover:border-cyan-400'
+                          }">
+                          ${opt}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="mt-7 text-center">
+              <button onclick="verifyExitTicket()" class="pixel-btn px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-pixel text-xs sm:text-base border-2 border-amber-200">
+                💾 SAVE GAME & COMPLETE
+              </button>
+            </div>
+
+            ${allRight ? `
+              <div class="mt-6 p-5 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-center">
+                <div class="font-pixel text-sm sm:text-base text-emerald-300">GAME SAVED! 存檔成功！</div>
+                <button onclick="goToStage(9)" class="mt-3 px-6 py-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">
+                  🎆 前往最終章：MISSION ACCOMPLISHED! ▶
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function pickExitTicket(key, val) {
+      state.exitAnswers[key] = val;
+      state.exitSubmitted = false;
+      playArcadeSFX('blip');
+      speakUK(val, false);
+      render();
+    }
+
+    function verifyExitTicket() {
+      const { q1, q2, q3 } = state.exitAnswers;
+      if (!q1 || !q2 || !q3) {
+        playArcadeSFX('error');
+        showToast('⚠️', '尚未填寫完畢！', '請為第 1、2、3 題選擇答案。');
+        return;
+      }
+      state.exitSubmitted = true;
+      if (q1 === 'lost' && q2 === 'jogging' && q3 === 'ground floor') {
+        playArcadeSFX('win');
+        completeStage(8);
+        earnBadge('savior');
+        speakUK('Game saved! Mission accomplished! You rescued the Katos!');
+        spawnConfetti();
+      } else {
+        playArcadeSFX('error');
+        showToast('💡', '差一點就存檔成功囉！', '請修正紅色外框的題目。');
+      }
+      render();
+    }
+
+    // --- STAGE 9: MISSION ACCOMPLISHED (Slide 12) ---
+    function renderStage9() {
+      completeStage(9);
+      return `
+        <div class="arcade-panel-yellow rounded-[2rem] p-6 sm:p-10 text-center relative overflow-hidden">
+          <div class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 font-pixel text-[10px] sm:text-xs mb-3">
+            STAGE 09 · LONDON EYE VICTORY CELEBRATION
+          </div>
+
+          <h1 class="font-pixel text-2xl sm:text-4xl lg:text-5xl text-amber-300 drop-shadow-[0_4px_0_#B45309] leading-tight">
+            MISSION ACCOMPLISHED!
+          </h1>
+          <div class="inline-block mt-3 px-5 py-2 rounded-xl bg-slate-900 border-2 border-cyan-400 text-cyan-200 font-bold text-base sm:text-xl">
+            You rescued the Katos! 救援任務大成功！
+          </div>
+
+          <!-- London Eye + Cheering Katos Family SVG -->
+          <div class="my-5">
+            ${svgLondonEyeCelebration()}
+          </div>
+
+          <!-- Final Score & Badges Showcase -->
+          <div class="max-w-3xl mx-auto p-5 rounded-2xl bg-slate-950/90 border border-amber-400/50">
+            <div class="flex flex-wrap items-center justify-center gap-6 mb-4">
+              <div>
+                <div class="text-xs text-slate-400">FINAL SCORE 總積分</div>
+                <div class="font-pixel text-2xl text-amber-400 mt-1">${state.xp} XP</div>
+              </div>
+              <div class="h-8 w-px bg-slate-700 hidden sm:block"></div>
+              <div>
+                <div class="text-xs text-slate-400">BADGES COLLECTED 救援徽章</div>
+                <div class="font-pixel text-2xl text-emerald-400 mt-1">${state.badges.size} / 8</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">
+              ${BADGE_LIST.map(b => {
+                const owned = state.badges.has(b.id);
+                return `
+                  <div class="p-2.5 rounded-xl border ${owned ? 'bg-amber-950/50 border-amber-400 text-white' : 'bg-slate-900/60 border-slate-800 text-slate-500'}">
+                    <div class="text-xl">${owned ? b.icon : '🔒'}</div>
+                    <div class="text-xs font-bold mt-1">${b.name}</div>
+                    <div class="text-[10px] opacity-80">${b.desc}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <button onclick="spawnConfetti(); speakUK('Mission accomplished! You rescued the Katos!')" class="pixel-btn px-5 py-3 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm">
+              🎆 施放煙火與歡呼語音
+            </button>
+            <button onclick="goToStage(0)" class="pixel-btn px-5 py-3 rounded-xl bg-slate-800 text-cyan-300 border border-cyan-400 font-bold text-sm">
+              🔄 返回任務封面
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 6. FIREWORKS / CONFETTI EFFECT
+    // ==========================================
+    function spawnConfetti() {
+      const palette = ['#FACC15', '#22D3EE', '#F43F5E', '#10B981', '#A855F7', '#FB923C'];
+      for (let i = 0; i < 70; i++) {
+        const bit = document.createElement('div');
+        bit.className = 'confetti-bit';
+        bit.style.left = `${Math.random() * 100}vw`;
+        bit.style.width = `${7 + Math.random() * 8}px`;
+        bit.style.height = `${7 + Math.random() * 8}px`;
+        bit.style.backgroundColor = palette[Math.floor(Math.random() * palette.length)];
+        bit.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        bit.style.animationDelay = `${Math.random() * 0.5}s`;
+        document.body.appendChild(bit);
+        setTimeout(() => bit.remove(), 4500);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+      render();
+    });
+  </script>
+</body>
+</html>

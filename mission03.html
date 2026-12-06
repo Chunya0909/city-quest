@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITY QUEST: MISSION 03 · City Explorer (城市探險家)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #F7F5EE;
+      --grid-line: rgba(180, 173, 156, 0.28);
+      --hud-blue: #0EA5E9;
+      --hud-cyan: #06B6D4;
+      --hud-green: #10B981;
+      --hud-amber: #F59E0B;
+      --hud-red: #EF4444;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    /* Isometric Grid Floor */
+    .iso-grid-bg {
+      background-color: #F4F1E8;
+      background-image:
+        linear-gradient(30deg, rgba(168, 162, 148, 0.22) 1px, transparent 1px),
+        linear-gradient(150deg, rgba(168, 162, 148, 0.22) 1px, transparent 1px);
+      background-size: 48px 28px;
+    }
+
+    /* Glassmorphism HUD Panel */
+    .glass-hud {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 10px 30px -5px rgba(15, 23, 42, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-dark-hud {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 25px rgba(14, 165, 233, 0.25);
+    }
+
+    /* 3D Voxel Tactile Button */
+    .voxel-btn {
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.18), 0 8px 16px rgba(15, 23, 42, 0.12);
+    }
+    .voxel-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.18), 0 12px 20px rgba(15, 23, 42, 0.15);
+    }
+    .voxel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.18), 0 4px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Radar Sweep Animation */
+    @keyframes radarSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      animation: radarSweep 4s linear infinite;
+      background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.48) 0deg, rgba(16, 185, 129, 0.05) 65deg, transparent 90deg);
+    }
+
+    /* Pulse Ring */
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Floating Voxel Building */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    /* Glowing Path Dash */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .path-flow {
+      stroke-dasharray: 8 4;
+      animation: dashFlow 0.8s linear infinite;
+    }
+
+    /* Custom Scrollbar for Nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Confetti Piece */
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- Top Sci-Fi HUD Header -->
+  <header class="sticky top-0 z-40 glass-hud border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand / Mission Title -->
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToStage(0)">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-sky-500/30 border border-sky-300">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9"/>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-bold text-slate-800 text-base sm:text-lg tracking-wide">CITY QUEST</span>
+              <span class="px-2 py-0.5 text-[11px] font-bold bg-sky-100 text-sky-700 rounded-full border border-sky-200">MISSION 03</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium hidden sm:block">City Explorer 城市探險家 · 互動英語任務系統</p>
+          </div>
+        </div>
+
+        <!-- Center Progress Bar -->
+        <div class="hidden md:flex flex-col flex-1 max-w-xs mx-4">
+          <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+            <span>任務進度 Mission Progress</span>
+            <span id="progress-text" class="text-sky-600">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200/90 rounded-full overflow-hidden p-0.5 border border-slate-300/60">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Mode Toggle, Sound & Score -->
+        <div class="flex items-center gap-2">
+          <!-- Mode Toggle: Interactive vs Slide Overview -->
+          <button id="btn-mode-toggle" onclick="toggleOverviewMode()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300/80 transition flex items-center gap-1.5">
+            <span id="mode-icon">🗂️</span>
+            <span id="mode-label">簡報總覽</span>
+          </button>
+
+          <!-- Voice Speed / Test -->
+          <button onclick="toggleSpeechRate()" title="切換英語朗讀語速" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition flex items-center gap-1">
+            <span>🔊</span>
+            <span id="speech-rate-label">1.0x</span>
+          </button>
+
+          <!-- Explorer Badges & Stars -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs sm:text-sm shadow-sm">
+            <span>⭐</span>
+            <span id="score-display">0</span>
+            <span class="text-amber-500/70">|</span>
+            <span title="已解鎖徽章數">🏅 <span id="badge-count">0</span>/5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Navigation Bar -->
+      <nav id="stage-nav" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Floating Toast Feedback Banner -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 pointer-events-none transform translate-y-20 opacity-0 transition-all duration-300">
+    <div class="glass-dark-hud text-white px-4 py-3 rounded-2xl flex items-center gap-3 shadow-xl">
+      <span id="toast-icon" class="text-2xl">🎯</span>
+      <div>
+        <div id="toast-title" class="font-bold text-sm text-sky-300">Target Acquired!</div>
+        <div id="toast-msg" class="text-xs text-slate-200">語音朗讀啟動中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Stage Container -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+    <!-- Dynamic Stage Content Injected Here -->
+  </main>
+
+  <!-- Bottom Stage Quick Switcher -->
+  <footer id="stage-footer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-6 pt-2 flex items-center justify-between">
+    <button id="btn-prev-stage" onclick="prevStage()" class="voxel-btn px-4 py-2.5 rounded-2xl bg-white text-slate-700 font-bold text-sm border border-slate-200 flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+      <span>⬅️</span>
+      <span>上一關</span>
+    </button>
+
+    <div class="text-center hidden sm:block">
+      <span id="footer-stage-indicator" class="text-xs font-bold text-slate-500 bg-white/80 px-3 py-1.5 rounded-full border border-slate-200/80">
+        Stage 0 / 8
+      </span>
+    </div>
+
+    <button id="btn-next-stage" onclick="nextStage()" class="voxel-btn px-5 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-sm border border-sky-400 flex items-center gap-2">
+      <span id="next-stage-text">下一關</span>
+      <span>➡️</span>
+    </button>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. STATE & CURRICULUM DATA (City_Quest03)
+    // ==========================================
+    const STAGES = [
+      { id: 0, short: '0. 任務開始', title: 'CITY QUEST: MISSION 03', subtitle: 'City Explorer (城市探險家)', slideRef: 'Slide 1' },
+      { id: 1, short: '1. 尋找目標點', title: 'Find the places (尋找目標點)', subtitle: '雷達掃描與建築鎖定任務', slideRef: 'Slide 2' },
+      { id: 2, short: '2. 建築積木庫', title: 'City words (解鎖建築積木庫 I & II)', subtitle: '12 個城市地點單字與聽音辨字', slideRef: 'Slide 3-4' },
+      { id: 3, short: '3. 空間雷達站', title: 'Spatial Radar (空間定位雷達)', subtitle: 'between · next to · across from · on the corner of', slideRef: 'Slide 5-7' },
+      { id: 4, short: '4. 移動指令碼', title: 'Robot commands (移動指令碼)', subtitle: '操控探險機器人執行方向指令', slideRef: 'Slide 8' },
+      { id: 5, short: '5. 對話連線', title: 'Ask for directions (對話連線)', subtitle: 'Pixel Explorer 與導航機器人情境對話', slideRef: 'Slide 9' },
+      { id: 6, short: '6. 探險家矩陣', title: "Explorer's Cheat Sheet (城市探險家矩陣)", subtitle: '地點、方位介系詞與指令總複習', slideRef: 'Slide 10' },
+      { id: 7, short: '7. 實戰導航', title: 'Map mission: Find the police station', subtitle: '實戰街道迷宮導航：抵達警察局', slideRef: 'Slide 11' },
+      { id: 8, short: '8. 任務結算', title: 'Exit ticket (任務結算)', subtitle: '終極通關測驗與探險家證書', slideRef: 'Slide 12' }
+    ];
+
+    const CITY_WORDS = [
+      // Group I (Slide 3)
+      { id: 'hotel', group: 1, word: 'hotel', zh: '飯店', color: '#A855F7', roof: '#F59E0B', wall: '#FDE68A', sign: 'HOTEL', desc: '旅客住宿休息的大樓' },
+      { id: 'bank', group: 1, word: 'bank', zh: '銀行', color: '#0284C7', roof: '#0369A1', wall: '#E2E8F0', sign: 'BANK', desc: '存錢、提款與辦理金融業務的地方' },
+      { id: 'fire station', group: 1, word: 'fire station', zh: '消防局', color: '#DC2626', roof: '#991B1B', wall: '#FCA5A5', sign: 'FIRE', desc: '停放紅色消防車、出動救火的基地' },
+      { id: 'restaurant', group: 1, word: 'restaurant', zh: '餐廳', color: '#D97706', roof: '#0EA5E9', wall: '#FCD34D', sign: 'FOOD', desc: '享用美味餐點與戶外咖啡座的地方' },
+      { id: 'bus stop', group: 1, word: 'bus stop', zh: '公車站', color: '#0284C7', roof: '#38BDF8', wall: '#BAE6FD', sign: 'BUS', desc: '等待搭乘市區公車的候車亭' },
+      { id: 'toy store', group: 1, word: 'toy store', zh: '玩具店', color: '#06B6D4', roof: '#0891B2', wall: '#CFFAFE', sign: 'TOYS', desc: '擺滿玩偶、積木與禮物的歡樂商店' },
+      // Group II (Slide 4)
+      { id: 'supermarket', group: 2, word: 'supermarket', zh: '超市', color: '#16A34A', roof: '#F59E0B', wall: '#DCFCE7', sign: 'MART', desc: '推著推車購買生鮮蔬果與日用品' },
+      { id: 'post office', group: 2, word: 'post office', zh: '郵局', color: '#EF4444', roof: '#E2E8F0', wall: '#F8FAFC', sign: 'POST', desc: '門口有紅色郵筒與郵務車的寄信中心' },
+      { id: 'police station', group: 2, word: 'police station', zh: '警察局', color: '#2563EB', roof: '#1D4ED8', wall: '#DBEAFE', sign: 'POLICE', desc: '有警徽與巡邏警車守護城市安全' },
+      { id: 'school', group: 2, word: 'school', zh: '學校', color: '#B45309', roof: '#92400E', wall: '#FDE68A', sign: 'SCHOOL', desc: '屋頂有鐘樓與紅旗的學習殿堂' },
+      { id: 'hospital', group: 2, word: 'hospital', zh: '醫院', color: '#EF4444', roof: '#CBD5E1', wall: '#F1F5F9', sign: 'HOSPITAL', desc: '有紅十字標誌、照顧病患的醫療大樓' },
+      { id: 'movie theater', group: 2, word: 'movie theater', zh: '電影院', color: '#B91C1C', roof: '#F59E0B', wall: '#FEF3C7', sign: 'MOVIE', desc: '有電影膠捲看板與海報的娛樂場所' }
+    ];
+
+    const appState = {
+      currentStage: 0,
+      overviewMode: false,
+      speechRate: 1.0,
+      score: 0,
+      completedStages: new Set(),
+      badges: new Set(), // 'radar', 'architect', 'spatial', 'commander', 'explorer'
+
+      // Stage 1: Radar Targets
+      radarTargetsFound: new Set(),
+      activeRadarTarget: 'hotel',
+
+      // Stage 2: Word Cards & Mini Quiz
+      wordGroupFilter: 'all', // 'all', 1, 2
+      unlockedWords: new Set(),
+      wordQuizActive: false,
+      wordQuizTarget: null,
+
+      // Stage 3: Spatial Radar
+      spatialTab: 0, // 0: bank, 1: post office, 2: hospital
+      spatialSolved: new Set(),
+
+      // Stage 4: Robot Commands
+      robotX: 1, // grid 0..4
+      robotY: 2, // grid 0..4
+      robotDir: 0, // 0: North(Up), 1: East(Right), 2: South(Down), 3: West(Left)
+      robotLastCmd: 'Ready for commands!',
+      robotCmdsTried: new Set(),
+
+      // Stage 5: Dialogue
+      dialogueDestIndex: 0,
+
+      // Stage 7: Map Mission (Find Police Station)
+      missionSteps: [], // user selected commands
+      missionSolved: false,
+
+      // Stage 8: Exit Ticket
+      exitAnswers: { q1: '', q2: '', q3: '' },
+      exitSubmitted: false
+    };
+
+    // ==========================================
+    // 2. WEB SPEECH API & SOUND EFFECTS
+    // ==========================================
+    function speakText(text, showNotification = true) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          utterance.rate = appState.speechRate;
+          utterance.pitch = 1.05;
+
+          const voices = window.speechSynthesis.getVoices();
+          const enVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
+                       || voices.find(v => v.lang.startsWith('en'));
+          if (enVoice) utterance.voice = enVoice;
+
+          window.speechSynthesis.speak(utterance);
+        }
+      } catch (e) {
+        console.warn('Speech synthesis fallback:', e);
+      }
+
+      if (showNotification) {
+        showToast('🔊', 'Voice Audio', `"${text}"`);
+      }
+    }
+
+    // Simple Web Audio API Sci-Fi Beep / Chime (Zero external URLs)
+    function playTone(type = 'click') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSpeechRate() {
+      appState.speechRate = appState.speechRate === 1.0 ? 0.75 : 1.0;
+      document.getElementById('speech-rate-label').textContent = appState.speechRate === 1.0 ? '1.0x' : '0.75x慢速';
+      speakText('Ready to explore!', true);
+    }
+
+    let toastTimer = null;
+    function showToast(icon, title, msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      banner.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function addScore(points) {
+      appState.score += points;
+      updateHUD();
+    }
+
+    function unlockBadge(badgeId, badgeName) {
+      if (!appState.badges.has(badgeId)) {
+        appState.badges.add(badgeId);
+        addScore(50);
+        playTone('success');
+        showToast('🏅', '解鎖探險家徽章！', `獲得「${badgeName}」(+50分)`);
+        updateHUD();
+      }
+    }
+
+    function markStageComplete(stageId) {
+      if (!appState.completedStages.has(stageId)) {
+        appState.completedStages.add(stageId);
+        addScore(20);
+        updateHUD();
+      }
+    }
+
+    // ==========================================
+    // 3. ISOMETRIC VOXEL SVG ILLUSTRATIONS
+    // ==========================================
+    function renderVoxelBuildingSVG(item, sizeClass = 'w-28 h-28') {
+      const { id, color, roof, wall, sign } = item;
+      return `
+        <svg viewBox="0 0 140 130" class="${sizeClass} mx-auto drop-shadow-md select-none">
+          <!-- Isometric Base Tile -->
+          <polygon points="70,122 14,92 70,62 126,92" fill="#CBD5E1"/>
+          <polygon points="70,126 14,96 14,92 70,122" fill="#94A3B8"/>
+          <polygon points="70,126 126,96 126,92 70,122" fill="#64748B"/>
+          <!-- Road strip -->
+          <polygon points="42,107 14,92 26,85 54,100" fill="#475569"/>
+
+          ${id === 'bus stop' ? `
+            <!-- Bus Stop Shelter -->
+            <rect x="34" y="48" width="5" height="44" fill="#0284C7"/>
+            <rect x="30" y="42" width="14" height="18" rx="2" fill="#FACC15" stroke="#0284C7" stroke-width="2"/>
+            <polygon points="74,98 48,84 48,54 74,68" fill="#BAE6FD" opacity="0.85"/>
+            <polygon points="104,82 74,98 74,68 104,52" fill="#7DD3FC" opacity="0.9"/>
+            <!-- Bench -->
+            <polygon points="74,90 56,80 62,77 80,87" fill="#D97706"/>
+            <!-- Canopy Roof -->
+            <polygon points="76,70 44,53 76,36 108,53" fill="#0EA5E9"/>
+            <polygon points="76,74 44,57 44,53 76,70" fill="#0369A1"/>
+            <polygon points="76,74 108,57 108,53 76,70" fill="#0284C7"/>
+          ` : `
+            <!-- Main Isometric Building Block -->
+            <!-- Left Wall -->
+            <polygon points="70,108 32,88 32,44 70,64" fill="${wall}"/>
+            <!-- Right Wall -->
+            <polygon points="70,108 108,88 108,44 70,64" fill="${color}" opacity="0.88"/>
+            <!-- Roof -->
+            <polygon points="70,64 32,44 70,24 108,44" fill="${roof}"/>
+            <!-- Roof Inner Rim -->
+            <polygon points="70,58 40,43 70,28 100,43" fill="${wall}" opacity="0.45"/>
+
+            <!-- Windows Left -->
+            <polygon points="46,68 39,64 39,55 46,59" fill="#38BDF8"/>
+            <polygon points="60,75 53,71 53,62 60,66" fill="#38BDF8"/>
+            <polygon points="46,84 39,80 39,71 46,75" fill="#38BDF8"/>
+            <!-- Door -->
+            <polygon points="62,103 52,98 52,82 62,87" fill="#1E293B"/>
+
+            <!-- Windows Right -->
+            <polygon points="84,75 91,71 91,62 84,66" fill="#E0F2FE"/>
+            <polygon points="98,68 105,64 105,55 98,59" fill="#E0F2FE"/>
+            <polygon points="84,91 91,87 91,78 84,82" fill="#E0F2FE"/>
+            <polygon points="98,84 105,80 105,71 98,75" fill="#E0F2FE"/>
+
+            <!-- Special Roof Emblem / Signboard -->
+            <g transform="translate(70, 26)">
+              <rect x="-24" y="-12" width="48" height="15" rx="4" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.5"/>
+              <text x="0" y="-2" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="800" font-family="Inter, sans-serif">${sign}</text>
+            </g>
+          `}
+
+          <!-- Voxel Bush Accent -->
+          <circle cx="26" cy="92" r="6" fill="#22C55E"/>
+          <circle cx="29" cy="89" r="4" fill="#4ADE80"/>
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // 4. RENDER NAVIGATION & HUD
+    // ==========================================
+    function updateHUD() {
+      const pct = Math.round((appState.completedStages.size / (STAGES.length - 1)) * 100);
+      const safePct = Math.min(100, pct);
+      document.getElementById('progress-bar').style.width = `${safePct}%`;
+      document.getElementById('progress-text').textContent = `${safePct}%`;
+      document.getElementById('score-display').textContent = appState.score;
+      document.getElementById('badge-count').textContent = appState.badges.size;
+
+      // Render stage pills
+      const nav = document.getElementById('stage-nav');
+      nav.innerHTML = STAGES.map(s => {
+        const isCurrent = !appState.overviewMode && appState.currentStage === s.id;
+        const isDone = appState.completedStages.has(s.id);
+        return `
+          <button onclick="goToStage(${s.id})"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${
+              isCurrent
+                ? 'bg-sky-500 text-white border-sky-400 shadow-sm shadow-sky-500/30'
+                : isDone
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                  : 'bg-white/80 text-slate-600 border-slate-200/80 hover:bg-white'
+            }">
+            <span>${isDone ? '✅' : isCurrent ? '📍' : '▫️'}</span>
+            <span>${s.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Footer buttons
+      const prevBtn = document.getElementById('btn-prev-stage');
+      const nextBtn = document.getElementById('btn-next-stage');
+      const indicator = document.getElementById('footer-stage-indicator');
+      const footer = document.getElementById('stage-footer');
+
+      if (appState.overviewMode) {
+        footer.classList.add('hidden');
+      } else {
+        footer.classList.remove('hidden');
+        prevBtn.disabled = appState.currentStage === 0;
+        indicator.textContent = `關卡 ${appState.currentStage} / ${STAGES.length - 1} · ${STAGES[appState.currentStage].slideRef}`;
+        if (appState.currentStage === STAGES.length - 1) {
+          document.getElementById('next-stage-text').textContent = '返回任務封面';
+        } else {
+          document.getElementById('next-stage-text').textContent = '下一關';
+        }
+      }
+    }
+
+    function goToStage(id) {
+      appState.overviewMode = false;
+      appState.currentStage = id;
+      document.getElementById('mode-icon').textContent = '🗂️';
+      document.getElementById('mode-label').textContent = '簡報總覽';
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStage() {
+      if (appState.currentStage > 0) {
+        goToStage(appState.currentStage - 1);
+      }
+    }
+
+    function nextStage() {
+      if (appState.currentStage < STAGES.length - 1) {
+        goToStage(appState.currentStage + 1);
+      } else {
+        goToStage(0);
+      }
+    }
+
+    function toggleOverviewMode() {
+      appState.overviewMode = !appState.overviewMode;
+      document.getElementById('mode-icon').textContent = appState.overviewMode ? '🎮' : '🗂️';
+      document.getElementById('mode-label').textContent = appState.overviewMode ? '返回互動闖關' : '簡報總覽';
+      renderCurrentView();
+    }
+
+    // ==========================================
+    // 5. STAGE VIEWS RENDERING
+    // ==========================================
+    function renderCurrentView() {
+      updateHUD();
+      const main = document.getElementById('app-main');
+
+      if (appState.overviewMode) {
+        main.innerHTML = renderSlideOverview();
+        return;
+      }
+
+      switch (appState.currentStage) {
+        case 0: main.innerHTML = renderStage0(); break;
+        case 1: main.innerHTML = renderStage1(); break;
+        case 2: main.innerHTML = renderStage2(); break;
+        case 3: main.innerHTML = renderStage3(); break;
+        case 4: main.innerHTML = renderStage4(); break;
+        case 5: main.innerHTML = renderStage5(); break;
+        case 6: main.innerHTML = renderStage6(); break;
+        case 7: main.innerHTML = renderStage7(); break;
+        case 8: main.innerHTML = renderStage8(); break;
+      }
+    }
+
+    // --- SLIDE OVERVIEW MODE ---
+    function renderSlideOverview() {
+      return `
+        <div class="space-y-6">
+          <div class="glass-hud rounded-3xl p-6 text-center">
+            <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">CITY_QUEST03 · 12 頁簡報互動地圖</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-2">簡報總覽導覽 (Slide Deck Navigator)</h2>
+            <p class="text-slate-600 text-sm mt-1">點擊任一任務卡片，即可直接進入該頁簡報的互動學習關卡！</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${STAGES.map(s => {
+              const isDone = appState.completedStages.has(s.id);
+              return `
+                <div onclick="goToStage(${s.id})" class="glass-hud rounded-3xl p-5 cursor-pointer hover:border-sky-400 hover:-translate-y-1 transition-all group flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">${s.slideRef}</span>
+                      <span class="text-xs font-bold ${isDone ? 'text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200' : 'text-slate-400'}">
+                        ${isDone ? '✅ 已完成' : '未完成'}
+                      </span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-800 group-hover:text-sky-600 transition">${s.title}</h3>
+                    <p class="text-sm text-slate-500 mt-1">${s.subtitle}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold text-sky-600">
+                    <span>進入互動關卡</span>
+                    <span class="group-hover:translate-x-1 transition-transform">啟動任務 ➡️</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- STAGE 0: MISSION START (Slide 1) ---
+    function renderStage0() {
+      return `
+        <div class="relative iso-grid-bg rounded-[2rem] border-2 border-white shadow-xl overflow-hidden p-6 sm:p-12 min-h-[520px] flex flex-col items-center justify-center text-center">
+          <!-- Decorative Isometric Voxel Buildings around corners -->
+          <div class="hidden md:block absolute top-6 left-8 animate-float" style="animation-delay: 0s;">
+            ${renderVoxelBuildingSVG(CITY_WORDS[0], 'w-28 h-28')}
+          </div>
+          <div class="hidden md:block absolute top-6 right-8 animate-float" style="animation-delay: 0.8s;">
+            ${renderVoxelBuildingSVG(CITY_WORDS[1], 'w-28 h-28')}
+          </div>
+          <div class="hidden md:block absolute bottom-6 left-10 animate-float" style="animation-delay: 1.4s;">
+            ${renderVoxelBuildingSVG(CITY_WORDS[2], 'w-28 h-28')}
+          </div>
+          <div class="hidden md:block absolute bottom-6 right-10 animate-float" style="animation-delay: 2.1s;">
+            ${renderVoxelBuildingSVG(CITY_WORDS[10], 'w-28 h-28')}
+          </div>
+
+          <!-- Sci-Fi Glowing Radar Rings -->
+          <div class="relative flex items-center justify-center my-4">
+            <div class="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border-2 border-dashed border-sky-400/50 animate-[spin_25s_linear_infinite]"></div>
+            <div class="absolute w-60 h-60 sm:w-80 sm:h-80 rounded-full border-4 border-cyan-300/40 animate-pulse-ring"></div>
+
+            <!-- Main Glass Capsule -->
+            <div class="relative z-10 glass-hud rounded-[2.2rem] px-6 sm:px-14 py-8 sm:py-10 border-2 border-sky-300/80 shadow-2xl max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/10 border border-sky-400/40 text-sky-700 text-xs font-extrabold tracking-widest uppercase mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                HOLOGRAPHIC CITY NAVIGATION SYSTEM
+              </div>
+
+              <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-800 drop-shadow-sm">
+                CITY QUEST
+              </h1>
+              <p class="font-display text-lg sm:text-2xl font-bold text-sky-600 mt-2">
+                MISSION 03 · City Explorer (城市探險家)
+              </p>
+
+              <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto mt-3 leading-relaxed">
+                歡迎來到體素立體城市！啟動空間雷達、解鎖 12 座城市建築積木，學會用英語問路與指揮導航機器人！
+              </p>
+
+              <!-- Start Button -->
+              <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="startMission()" class="voxel-btn px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 text-white font-display font-bold text-lg sm:text-xl border-2 border-amber-300 shadow-lg shadow-blue-500/30 flex items-center gap-3">
+                  <span>🚀</span>
+                  <span>Start 任務開始</span>
+                </button>
+                <button onclick="speakText('Welcome to City Quest Mission 3! City Explorer.')" class="voxel-btn px-4 py-3.5 rounded-2xl bg-white text-slate-700 font-bold text-sm border border-slate-200 flex items-center gap-2">
+                  <span>🔊</span>
+                  <span>聽取任務語音</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startMission() {
+      playTone('success');
+      speakText('Mission 3 start! Find the places.');
+      markStageComplete(0);
+      goToStage(1);
+    }
+
+    // --- STAGE 1: FIND THE PLACES (Slide 2) ---
+    function renderStage1() {
+      const targets = [
+        { id: 'hotel', prompt: 'Point to the hotel.', zh: '請點擊地圖上的飯店 (hotel)', x: '20%', y: '34%', road: 'Station Road' },
+        { id: 'bank', prompt: 'Find the bank.', zh: '請找出地圖上的銀行 (bank)', x: '46%', y: '22%', road: 'Station Road' },
+        { id: 'hospital', prompt: 'Find the hospital.', zh: '請找出地圖上的醫院 (hospital)', x: '72%', y: '66%', road: 'Spring Road & Sunny Street' }
+      ];
+
+      const allFound = appState.radarTargetsFound.size === 3;
+
+      return `
+        <div class="space-y-5">
+          <!-- Stage Header -->
+          <div class="glass-hud rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-emerald-600 uppercase tracking-wider">STAGE 01 · RADAR SCANNER</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Find the places (尋找目標點)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">點擊左側綠色雷達地圖上對應的建築，鎖定全部 3 個目標點！</p>
+            </div>
+            <button onclick="speakText('Point to the hotel. Find the bank. Find the hospital.')" class="voxel-btn px-4 py-2.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm flex items-center gap-2">
+              <span>🔊</span>
+              <span>朗讀全部指令</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Left: Interactive Green Radar Map -->
+            <div class="lg:col-span-7 relative rounded-3xl overflow-hidden border-4 border-emerald-500/70 shadow-xl bg-slate-900 min-h-[380px] sm:min-h-[430px] select-none">
+              <!-- Isometric City Streets & Grid -->
+              <svg viewBox="0 0 600 440" class="w-full h-full object-cover">
+                <defs>
+                  <pattern id="radarGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(16, 185, 129, 0.22)" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect width="600" height="440" fill="#0F2922"/>
+                <rect width="600" height="440" fill="url(#radarGrid)"/>
+
+                <!-- Roads: Station Road, Spring Road, Sunny Street -->
+                <!-- Station Road (Upper diagonal) -->
+                <polygon points="30,230 430,40 465,65 65,255" fill="#1E3A34" stroke="#34D399" stroke-width="1.5"/>
+                <text x="155" y="192" fill="#A7F3D0" font-size="14" font-weight="700" transform="rotate(-25 155 192)">Station Road</text>
+
+                <!-- Spring Road (Lower diagonal) -->
+                <polygon points="110,360 510,170 545,195 145,385" fill="#1E3A34" stroke="#34D399" stroke-width="1.5"/>
+                <text x="235" y="325" fill="#A7F3D0" font-size="14" font-weight="700" transform="rotate(-25 235 325)">Spring Road</text>
+
+                <!-- Sunny Street (Cross street right) -->
+                <polygon points="360,90 560,290 525,315 325,115" fill="#1E3A34" stroke="#34D399" stroke-width="1.5"/>
+                <text x="455" y="235" fill="#A7F3D0" font-size="14" font-weight="700" transform="rotate(45 455 235)">Sunny Street</text>
+
+                <!-- Decorative Distractor Buildings (School / Store) -->
+                <g opacity="0.75">
+                  <polygon points="240,260 205,242 205,210 240,228" fill="#065F46"/>
+                  <polygon points="240,260 275,242 275,210 240,228" fill="#047857"/>
+                  <polygon points="240,228 205,210 240,192 275,210" fill="#10B981"/>
+                  <text x="240" y="275" text-anchor="middle" fill="#6EE7B7" font-size="10">Shop</text>
+                </g>
+
+                <!-- Target 1: HOTEL (Top Left on Station Road) -->
+                <g class="cursor-pointer group" onclick="handleRadarClick('hotel')">
+                  <polygon points="120,165 80,145 80,95 120,115" fill="#F59E0B"/>
+                  <polygon points="120,165 160,145 160,95 120,115" fill="#D97706"/>
+                  <polygon points="120,115 80,95 120,75 160,95" fill="#FCD34D"/>
+                  <rect x="92" y="72" width="56" height="16" rx="4" fill="#7C3AED" stroke="#FFF" stroke-width="1.5"/>
+                  <text x="120" y="83" text-anchor="middle" fill="#FFF" font-size="9" font-weight="800">HOTEL</text>
+                  ${appState.radarTargetsFound.has('hotel') ? `
+                    <circle cx="120" cy="120" r="42" fill="none" stroke="#FACC15" stroke-width="3" stroke-dasharray="6 4"/>
+                    <text x="120" y="182" text-anchor="middle" fill="#FACC15" font-size="11" font-weight="800">🎯 LOCKED</text>
+                  ` : ''}
+                </g>
+
+                <!-- Target 2: BANK (Top Center on Station Road) -->
+                <g class="cursor-pointer group" onclick="handleRadarClick('bank')">
+                  <polygon points="275,115 235,95 235,50 275,70" fill="#38BDF8"/>
+                  <polygon points="275,115 315,95 315,50 275,70" fill="#0284C7"/>
+                  <polygon points="275,70 235,50 275,30 315,50" fill="#BAE6FD"/>
+                  <rect x="249" y="28" width="52" height="16" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/>
+                  <text x="275" y="39" text-anchor="middle" fill="#FFF" font-size="9" font-weight="800">BANK</text>
+                  ${appState.radarTargetsFound.has('bank') ? `
+                    <circle cx="275" cy="75" r="42" fill="none" stroke="#FACC15" stroke-width="3" stroke-dasharray="6 4"/>
+                    <text x="275" y="132" text-anchor="middle" fill="#FACC15" font-size="11" font-weight="800">🎯 LOCKED</text>
+                  ` : ''}
+                </g>
+
+                <!-- Target 3: HOSPITAL (Bottom Right Corner of Spring Road & Sunny Street) -->
+                <g class="cursor-pointer group" onclick="handleRadarClick('hospital')">
+                  <polygon points="420,315 375,292 375,235 420,258" fill="#F1F5F9"/>
+                  <polygon points="420,315 465,292 465,235 420,258" fill="#CBD5E1"/>
+                  <polygon points="420,258 375,235 420,212 465,235" fill="#FFFFFF"/>
+                  <rect x="390" y="210" width="60" height="16" rx="4" fill="#DC2626" stroke="#FFF" stroke-width="1.5"/>
+                  <text x="420" y="221" text-anchor="middle" fill="#FFF" font-size="8.5" font-weight="800">HOSPITAL</text>
+                  ${appState.radarTargetsFound.has('hospital') ? `
+                    <circle cx="420" cy="265" r="46" fill="none" stroke="#FACC15" stroke-width="3" stroke-dasharray="6 4"/>
+                    <text x="420" y="330" text-anchor="middle" fill="#FACC15" font-size="11" font-weight="800">🎯 LOCKED</text>
+                  ` : ''}
+                </g>
+              </svg>
+
+              <!-- Green Radar Sweeping Circle Overlay -->
+              <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div class="w-72 h-72 sm:w-80 sm:h-80 rounded-full border-2 border-emerald-400/60 relative overflow-hidden">
+                  <div class="radar-sweep absolute inset-0 rounded-full"></div>
+                  <div class="absolute inset-8 rounded-full border border-emerald-400/40"></div>
+                  <div class="absolute inset-16 rounded-full border border-emerald-400/30"></div>
+                  <div class="absolute top-1/2 left-0 right-0 h-px bg-emerald-400/40"></div>
+                  <div class="absolute left-1/2 top-0 bottom-0 w-px bg-emerald-400/40"></div>
+                </div>
+              </div>
+
+              <div class="absolute top-3 left-3 bg-slate-900/80 border border-emerald-400/50 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold">
+                📡 RADAR ACTIVE · 點擊建築鎖定目標
+              </div>
+            </div>
+
+            <!-- Right: Target Checklist & Status -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+              <div class="glass-hud rounded-3xl p-5 sm:p-6 relative border-2 ${allFound ? 'border-emerald-400' : 'border-amber-300/80'}">
+                <!-- Yellow Target Acquired Badge -->
+                <div class="inline-block px-3.5 py-1 rounded-xl bg-amber-400 text-slate-900 font-display font-bold text-xs shadow-md mb-4">
+                  ${allFound ? '🎉 All Targets Acquired!' : '🎯 Target Acquired 任務清單'}
+                </div>
+
+                <div class="space-y-3">
+                  ${targets.map((t, idx) => {
+                    const found = appState.radarTargetsFound.has(t.id);
+                    return `
+                      <div onclick="speakText('${t.prompt}')" class="p-4 rounded-2xl border-2 transition cursor-pointer flex items-center justify-between ${
+                        found
+                          ? 'bg-emerald-50/90 border-emerald-400 text-emerald-900'
+                          : 'bg-white/90 border-slate-200 hover:border-sky-400 text-slate-800'
+                      }">
+                        <div class="flex items-center gap-3">
+                          <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${
+                            found ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'
+                          }">
+                            ${found ? '✓' : idx + 1}
+                          </div>
+                          <div>
+                            <div class="font-display font-bold text-base sm:text-lg flex items-center gap-2">
+                              <span>${t.prompt}</span>
+                              <span class="text-xs text-sky-600">🔊</span>
+                            </div>
+                            <div class="text-xs text-slate-500">${t.zh} · 位於 ${t.road}</div>
+                          </div>
+                        </div>
+                        <span class="text-xl">${found ? '🎯' : '🔍'}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                ${allFound ? `
+                  <div class="mt-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-center shadow-lg">
+                    <p class="font-display font-bold text-lg">太棒了！所有目標點皆已鎖定！</p>
+                    <p class="text-xs text-emerald-100 mt-1">已獲得「雷達偵察兵」徽章，準備前往建築積木庫！</p>
+                    <button onclick="nextStage()" class="mt-3 px-5 py-2 rounded-xl bg-white text-emerald-700 font-bold text-sm hover:bg-emerald-50 transition">
+                      前往關卡 2：解鎖建築積木庫 ➡️
+                    </button>
+                  </div>
+                ` : `
+                  <div class="mt-4 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-800">
+                    💡 <strong>提示：</strong>先點擊右側句子聽發音，再點擊左側雷達地圖上對應的建築物！
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleRadarClick(placeId) {
+      const promptMap = {
+        hotel: 'Target acquired! This is the hotel.',
+        bank: 'Target acquired! This is the bank.',
+        hospital: 'Target acquired! This is the hospital.'
+      };
+      playTone('success');
+      speakText(promptMap[placeId], true);
+
+      if (!appState.radarTargetsFound.has(placeId)) {
+        appState.radarTargetsFound.add(placeId);
+        addScore(15);
+      }
+
+      if (appState.radarTargetsFound.size === 3) {
+        markStageComplete(1);
+        unlockBadge('radar', '雷達偵察兵');
+      }
+      renderCurrentView();
+    }
+
+    // --- STAGE 2: CITY WORDS I & II (Slides 3-4) ---
+    function renderStage2() {
+      const filteredWords = CITY_WORDS.filter(w =>
+        appState.wordGroupFilter === 'all' ? true : w.group === appState.wordGroupFilter
+      );
+      const unlockedCount = appState.unlockedWords.size;
+
+      return `
+        <div class="space-y-5">
+          <!-- Header & Controls -->
+          <div class="glass-hud rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-sky-600 uppercase tracking-wider">STAGE 02 · VOXEL BUILDING BLOCKS</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">City words (解鎖建築積木庫 I & II)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">點擊建築積木卡片即可發音並解鎖（已解鎖 <strong class="text-sky-600">${unlockedCount} / 12</strong> 座建築）</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Filter Tabs -->
+              <div class="inline-flex p-1 rounded-2xl bg-slate-200/80 border border-slate-300/60">
+                <button onclick="setWordFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${appState.wordGroupFilter === 'all' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-600'}">全部 (12)</button>
+                <button onclick="setWordFilter(1)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${appState.wordGroupFilter === 1 ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600'}">積木庫 I (6)</button>
+                <button onclick="setWordFilter(2)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${appState.wordGroupFilter === 2 ? 'bg-white text-amber-700 shadow-sm' : 'text-slate-600'}">積木庫 II (6)</button>
+              </div>
+
+              <!-- Listening Quiz Toggle -->
+              <button onclick="toggleWordQuiz()" class="voxel-btn px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 ${
+                appState.wordQuizActive
+                  ? 'bg-amber-400 text-slate-900 border border-amber-500'
+                  : 'bg-indigo-600 text-white border border-indigo-500'
+              }">
+                <span>🎧</span>
+                <span>${appState.wordQuizActive ? '退出聽音測驗' : '聽音辨字挑戰'}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Listening Quiz Banner -->
+          ${appState.wordQuizActive && appState.wordQuizTarget ? `
+            <div class="glass-dark-hud rounded-3xl p-5 text-white flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <button onclick="speakText('Find the ${appState.wordQuizTarget.word}')" class="w-12 h-12 rounded-2xl bg-sky-500 hover:bg-sky-400 flex items-center justify-center text-2xl shadow-lg animate-bounce">
+                  🔊
+                </button>
+                <div>
+                  <div class="text-xs font-bold text-sky-300 uppercase">LISTENING CHALLENGE 聽音辨字小測驗</div>
+                  <div class="font-display text-lg sm:text-xl font-bold">請點擊你聽到的建築積木！（點左側喇叭重聽）</div>
+                </div>
+              </div>
+              <button onclick="pickNewWordQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold border border-slate-500">
+                換一題 🔄
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- 12 Voxel Building Cards Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            ${filteredWords.map(item => {
+              const isUnlocked = appState.unlockedWords.has(item.id);
+              return `
+                <div onclick="handleWordCardClick('${item.id}')"
+                  class="glass-hud rounded-3xl p-4 cursor-pointer transition-all duration-200 hover:-translate-y-1.5 hover:shadow-xl border-2 flex flex-col items-center text-center relative group ${
+                    isUnlocked ? 'border-sky-400 bg-white/95' : 'border-white hover:border-sky-300'
+                  }">
+                  <!-- Group Pill -->
+                  <span class="absolute top-2.5 left-2.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                    item.group === 1 ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'
+                  }">
+                    ${item.group === 1 ? 'I' : 'II'}
+                  </span>
+
+                  <!-- Unlock Status -->
+                  <span class="absolute top-2.5 right-2.5 text-sm">
+                    ${isUnlocked ? '🔓' : '🔊'}
+                  </span>
+
+                  <!-- Isometric Building SVG -->
+                  <div class="mt-2 mb-2 group-hover:scale-105 transition-transform">
+                    ${renderVoxelBuildingSVG(item, 'w-24 h-24 sm:w-28 sm:h-28')}
+                  </div>
+
+                  <!-- Word Capsule -->
+                  <div class="w-full py-2 px-2 rounded-2xl bg-slate-100/90 group-hover:bg-sky-50 border border-slate-200/80 transition">
+                    <div class="font-display font-bold text-sm sm:text-base text-slate-800">${item.word}</div>
+                    <div class="text-xs font-medium text-slate-500">${item.zh}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setWordFilter(val) {
+      appState.wordGroupFilter = val;
+      renderCurrentView();
+    }
+
+    function toggleWordQuiz() {
+      appState.wordQuizActive = !appState.wordQuizActive;
+      if (appState.wordQuizActive) {
+        appState.wordGroupFilter = 'all';
+        pickNewWordQuiz();
+      } else {
+        renderCurrentView();
+      }
+    }
+
+    function pickNewWordQuiz() {
+      const randomItem = CITY_WORDS[Math.floor(Math.random() * CITY_WORDS.length)];
+      appState.wordQuizTarget = randomItem;
+      renderCurrentView();
+      speakText(`Find the ${randomItem.word}`, false);
+    }
+
+    function handleWordCardClick(id) {
+      const item = CITY_WORDS.find(w => w.id === id);
+      if (!item) return;
+
+      if (appState.wordQuizActive && appState.wordQuizTarget) {
+        if (item.id === appState.wordQuizTarget.id) {
+          playTone('success');
+          speakText(`Awesome! ${item.word}.`, false);
+          showToast('🎉', '答對了！', `${item.word} (${item.zh}) +10分`);
+          addScore(10);
+          setTimeout(() => pickNewWordQuiz(), 900);
+        } else {
+          playTone('error');
+          speakText(`Try again. That is the ${item.word}.`, false);
+          showToast('🤔', '再試一次！', `你點到的是 ${item.word} (${item.zh})`);
+        }
+        return;
+      }
+
+      // Normal Unlock & Pronounce Mode
+      playTone('click');
+      speakText(item.word, true);
+      if (!appState.unlockedWords.has(id)) {
+        appState.unlockedWords.add(id);
+        addScore(5);
+      }
+      if (appState.unlockedWords.size === CITY_WORDS.length) {
+        markStageComplete(2);
+        unlockBadge('architect', '積木建築師');
+      }
+      renderCurrentView();
+    }
+
+    // --- STAGE 3: SPATIAL RADAR (Slides 5-7) ---
+    function renderStage3() {
+      const scenarios = [
+        {
+          id: 0,
+          question: 'Where is the bank?',
+          answer: 'It is between the hotel and the fire station.',
+          highlight: 'between ... and ... / next to (在旁邊)',
+          zhTip: '銀行 (bank) 位於飯店 (hotel) 和消防局 (fire station) 之間，就在它們旁邊 (next to)。',
+          quizPrompt: '請點擊放置「bank（銀行）」的正確位置：between the hotel and the fire station！',
+          slots: [
+            { pos: 'left', label: 'Hotel (飯店)', fixed: true, building: CITY_WORDS[0] },
+            { pos: 'center', label: '？點擊放置建築', fixed: false, correct: true },
+            { pos: 'right', label: 'Fire Station (消防局)', fixed: true, building: CITY_WORDS[2] }
+          ]
+        },
+        {
+          id: 1,
+          question: 'Where is the post office?',
+          answer: 'It is across from the hospital. It is on Spring Road.',
+          highlight: 'across from (在對面) / on Spring Road',
+          zhTip: '郵局 (post office) 在醫院 (hospital) 的對面 (across from)，位於 Spring Road 上。',
+          quizPrompt: '請點擊「across from the hospital（醫院對面）」的空位來放置郵局！',
+          slots: [
+            { pos: 'top', label: '？醫院對面 (across from)', fixed: false, correct: true },
+            { pos: 'road', label: 'Spring Road', isRoad: true },
+            { pos: 'bottom', label: 'Hospital (醫院)', fixed: true, building: CITY_WORDS[10] }
+          ]
+        },
+        {
+          id: 2,
+          question: 'Where is the hospital?',
+          answer: 'It is on the corner of Spring Road and Sunny Street.',
+          highlight: 'on the corner of ... and ... (在...和...的轉角)',
+          zhTip: '醫院 (hospital) 位於 Spring Road 與 Sunny Street 的十字路口轉角處！',
+          quizPrompt: '請點擊「on the corner of Spring Road and Sunny Street（兩條路轉角處）」放置醫院！',
+          slots: [
+            { pos: 'corner', label: '？轉角處 (on the corner of)', fixed: false, correct: true },
+            { pos: 'other', label: '一般路段 (on the street)', fixed: false, correct: false }
+          ]
+        }
+      ];
+
+      const cur = scenarios[appState.spatialTab];
+      const isSolved = appState.spatialSolved.has(cur.id);
+
+      return `
+        <div class="space-y-5">
+          <!-- Header -->
+          <div class="glass-hud rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-blue-600 uppercase tracking-wider">STAGE 03 · SPATIAL PREPOSITIONS</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Spatial Radar (空間定位雷達)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">切換三個雷達情境，點擊發音並完成建築定位放置練習！</p>
+            </div>
+
+            <!-- 3 Scenario Tabs -->
+            <div class="flex flex-wrap gap-2">
+              ${['1. between / next to', '2. across from', '3. on the corner of'].map((label, i) => `
+                <button onclick="setSpatialTab(${i})" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition border ${
+                  appState.spatialTab === i
+                    ? 'bg-sky-500 text-white border-sky-400 shadow-md'
+                    : appState.spatialSolved.has(i)
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-white text-slate-600 border-slate-200'
+                }">
+                  ${appState.spatialSolved.has(i) ? '✅ ' : ''}${label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Question & Answer Capsule -->
+          <div class="glass-hud rounded-3xl p-6 border-2 border-sky-300/80">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80">
+              <div>
+                <div class="text-xs font-bold text-sky-600">SPATIAL RADAR QUERY</div>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">${cur.question}</h3>
+              </div>
+              <button onclick="speakText('${cur.question} ${cur.answer}')" class="voxel-btn px-4 py-2.5 rounded-2xl bg-sky-500 text-white font-bold text-sm flex items-center gap-2">
+                <span>🔊</span>
+                <span>朗讀問答句型</span>
+              </button>
+            </div>
+
+            <!-- Interactive 3D Block Scene -->
+            <div class="my-6 iso-grid-bg rounded-3xl p-6 border border-slate-200/90">
+              <div class="text-center mb-4">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300">
+                  👇 互動練習：${cur.quizPrompt}
+                </span>
+              </div>
+
+              ${cur.id === 0 ? `
+                <!-- Scenario 0: Hotel - [Bank] - Fire Station -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center max-w-3xl mx-auto">
+                  <div class="glass-hud rounded-2xl p-4 text-center">
+                    ${renderVoxelBuildingSVG(CITY_WORDS[0], 'w-28 h-28')}
+                    <div class="font-display font-bold text-slate-800 mt-1">hotel</div>
+                    <div class="text-xs text-slate-500">飯店</div>
+                  </div>
+
+                  <div onclick="solveSpatial(0, true)" class="rounded-2xl p-4 text-center cursor-pointer transition-all border-3 ${
+                    isSolved
+                      ? 'bg-sky-50 border-2 border-sky-500 shadow-lg shadow-sky-500/20'
+                      : 'bg-white/70 border-2 border-dashed border-sky-400 hover:bg-sky-50 animate-pulse'
+                  }">
+                    ${isSolved ? `
+                      ${renderVoxelBuildingSVG(CITY_WORDS[1], 'w-28 h-28')}
+                      <div class="font-display font-bold text-sky-700 mt-1">bank (已定位!)</div>
+                      <div class="text-xs font-bold text-sky-600">between & next to</div>
+                    ` : `
+                      <div class="h-28 flex flex-col items-center justify-center text-sky-600">
+                        <span class="text-3xl mb-1">📡</span>
+                        <span class="font-bold text-sm">點擊放置 Bank</span>
+                        <span class="text-xs text-slate-500">(在兩者之間)</span>
+                      </div>
+                    `}
+                  </div>
+
+                  <div class="glass-hud rounded-2xl p-4 text-center">
+                    ${renderVoxelBuildingSVG(CITY_WORDS[2], 'w-28 h-28')}
+                    <div class="font-display font-bold text-slate-800 mt-1">fire station</div>
+                    <div class="text-xs text-slate-500">消防局</div>
+                  </div>
+                </div>
+              ` : cur.id === 1 ? `
+                <!-- Scenario 1: Post Office across from Hospital on Spring Road -->
+                <div class="max-w-md mx-auto space-y-3">
+                  <div onclick="solveSpatial(1, true)" class="rounded-2xl p-4 text-center cursor-pointer transition-all ${
+                    isSolved
+                      ? 'bg-sky-50 border-2 border-sky-500 shadow-lg'
+                      : 'bg-white/80 border-2 border-dashed border-sky-400 hover:bg-sky-50'
+                  }">
+                    ${isSolved ? `
+                      ${renderVoxelBuildingSVG(CITY_WORDS[7], 'w-24 h-24')}
+                      <div class="font-display font-bold text-sky-700">post office (郵局已定位!)</div>
+                    ` : `
+                      <div class="py-5 text-sky-700 font-bold text-sm">📍 點擊此處放置 Post Office (across from the hospital)</div>
+                    `}
+                  </div>
+
+                  <!-- Spring Road Divider -->
+                  <div class="py-2.5 px-4 rounded-xl bg-slate-700 text-white text-center font-display font-bold tracking-wider shadow-inner border-y-2 border-dashed border-amber-300">
+                    🛣️ Spring Road
+                  </div>
+
+                  <div class="glass-hud rounded-2xl p-4 text-center">
+                    ${renderVoxelBuildingSVG(CITY_WORDS[10], 'w-24 h-24')}
+                    <div class="font-display font-bold text-slate-800">hospital (醫院)</div>
+                  </div>
+                </div>
+              ` : `
+                <!-- Scenario 2: Hospital on the corner of Spring Road and Sunny Street -->
+                <div class="max-w-xl mx-auto">
+                  <div class="relative bg-slate-200/70 rounded-3xl p-6 border border-slate-300">
+                    <!-- Cross Roads Visual -->
+                    <div class="grid grid-cols-2 gap-4">
+                      <div onclick="solveSpatial(2, true)" class="rounded-2xl p-4 text-center cursor-pointer border-2 transition ${
+                        isSolved
+                          ? 'bg-rose-50 border-rose-500 shadow-lg'
+                          : 'bg-white border-dashed border-rose-400 hover:bg-rose-50'
+                      }">
+                        ${isSolved ? `
+                          ${renderVoxelBuildingSVG(CITY_WORDS[10], 'w-24 h-24')}
+                          <div class="font-display font-bold text-rose-700">hospital (轉角處!)</div>
+                        ` : `
+                          <div class="py-6 text-rose-600 font-bold text-xs sm:text-sm">
+                            🚨 點擊此轉角位置<br/>(on the corner of Spring Rd & Sunny St)
+                          </div>
+                        `}
+                      </div>
+
+                      <div onclick="solveSpatial(2, false)" class="rounded-2xl p-4 text-center cursor-pointer bg-white/60 border border-slate-300 hover:bg-slate-100 flex flex-col items-center justify-center">
+                        <span class="text-2xl mb-1">🌳</span>
+                        <span class="text-xs font-bold text-slate-500">公園空地 (非轉角)</span>
+                      </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap justify-center gap-3 text-xs font-bold">
+                      <span class="px-3 py-1.5 rounded-lg bg-slate-700 text-white">🛣️ Spring Road</span>
+                      <span class="px-3 py-1.5 rounded-lg bg-slate-700 text-cyan-300">🛣️ Sunny Street</span>
+                    </div>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <!-- Answer & Explanation Box -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-sky-50/90 border border-sky-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <div class="font-display font-bold text-lg sm:text-xl text-sky-900">${cur.answer}</div>
+                <div class="text-xs sm:text-sm text-sky-700 mt-1">🔑 重點句型：<span class="font-bold underline">${cur.highlight}</span></div>
+                <div class="text-xs text-slate-600 mt-1">${cur.zhTip}</div>
+              </div>
+              <button onclick="speakText('${cur.answer}')" class="shrink-0 px-4 py-2 rounded-xl bg-white text-sky-700 font-bold text-xs border border-sky-300 hover:bg-sky-100">
+                🔊 聽答句
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSpatialTab(idx) {
+      appState.spatialTab = idx;
+      renderCurrentView();
+    }
+
+    function solveSpatial(idx, isCorrect) {
+      if (!isCorrect) {
+        playTone('error');
+        showToast('⚠️', '位置不對喔！', '請找兩條道路交叉的「轉角處 (corner)」！');
+        return;
+      }
+      playTone('success');
+      appState.spatialSolved.add(idx);
+      addScore(15);
+
+      const phrases = [
+        'The bank is between the hotel and the fire station.',
+        'The post office is across from the hospital on Spring Road.',
+        'The hospital is on the corner of Spring Road and Sunny Street.'
+      ];
+      speakText(phrases[idx], true);
+
+      if (appState.spatialSolved.size === 3) {
+        markStageComplete(3);
+        unlockBadge('spatial', '空間雷達官');
+      }
+      renderCurrentView();
+    }
+
+    // --- STAGE 4: ROBOT COMMANDS (Slide 8) ---
+    function renderStage4() {
+      const commands = [
+        { id: 'straight', en: 'Go straight.', zh: '直走', icon: '⬆️', color: 'from-amber-400 to-orange-500', border: 'border-amber-300', desc: '沿著目前面向的方向前進一格' },
+        { id: 'left', en: 'Turn left.', zh: '左轉', icon: '↩️', color: 'from-sky-400 to-blue-600', border: 'border-sky-300', desc: '向左旋轉 90 度' },
+        { id: 'right', en: 'Turn right.', zh: '右轉', icon: '↪️', color: 'from-orange-400 to-rose-500', border: 'border-orange-300', desc: '向右旋轉 90 度' },
+        { id: 'walk', en: 'Walk along this road.', zh: '沿著這條路走', icon: '👣', color: 'from-emerald-400 to-teal-600', border: 'border-emerald-300', desc: '沿著道路向前推進兩格' }
+      ];
+
+      const dirArrows = ['⬆️ 北 (Up)', '➡️ 東 (Right)', '⬇️ 南 (Down)', '⬅️ 西 (Left)'];
+      const dirRotations = ['rotate-0', 'rotate-90', 'rotate-180', '-rotate-90'];
+
+      return `
+        <div class="space-y-5">
+          <!-- Header -->
+          <div class="glass-hud rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">STAGE 04 · ROBOT COMMAND CONSOLE</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Robot commands (移動指令碼)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">點擊下方 4 個發光能量指令鍵，遙控藍色探險機器人在城市網格移動！</p>
+            </div>
+            <button onclick="resetRobot()" class="px-4 py-2 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-300">
+              🔄 重置機器人位置
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: Interactive 5x5 Robot Grid Arena -->
+            <div class="lg:col-span-6 glass-hud rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-3 text-xs font-bold">
+                <span class="px-3 py-1 rounded-full bg-slate-800 text-sky-300">🤖 目前朝向：${dirArrows[appState.robotDir]}</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">已測試指令：${appState.robotCmdsTried.size} / 4</span>
+              </div>
+
+              <!-- 5x5 Grid -->
+              <div class="grid grid-cols-5 gap-2 bg-slate-200/80 p-3 rounded-2xl border-2 border-slate-300 max-w-md mx-auto aspect-square">
+                ${Array.from({ length: 25 }).map((_, idx) => {
+                  const x = idx % 5;
+                  const y = Math.floor(idx / 5);
+                  const isRobot = x === appState.robotX && y === appState.robotY;
+                  const isRoad = x === 1 || y === 2;
+                  return `
+                    <div class="rounded-xl flex items-center justify-center relative transition-all ${
+                      isRoad ? 'bg-slate-600 border border-slate-500' : 'bg-emerald-100/80 border border-emerald-200'
+                    }">
+                      ${isRoad && !isRobot ? '<div class="w-2 h-2 rounded-full bg-amber-300/40"></div>' : ''}
+                      ${isRobot ? `
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 border-2 border-white shadow-lg flex flex-col items-center justify-center text-white transform transition-transform duration-300 ${dirRotations[appState.robotDir]}">
+                          <span class="text-[10px] leading-none">▲</span>
+                          <span class="text-lg leading-none">🤖</span>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-3 text-center">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-slate-800 text-white text-xs font-bold">
+                  指令狀態：${appState.robotLastCmd}
+                </span>
+              </div>
+            </div>
+
+            <!-- Right: 4 Glowing Command Keys -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${commands.map(cmd => {
+                const tried = appState.robotCmdsTried.has(cmd.id);
+                return `
+                  <button onclick="executeRobotCmd('${cmd.id}')"
+                    class="voxel-btn p-5 rounded-3xl bg-gradient-to-br ${cmd.color} text-white border-2 ${cmd.border} text-left flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between w-full mb-3">
+                      <span class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur-sm flex items-center justify-center text-2xl shadow-inner">
+                        ${cmd.icon}
+                      </span>
+                      <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-black/20">
+                        ${tried ? '✅ 已執行' : '🔊 點擊執行'}
+                      </span>
+                    </div>
+                    <div>
+                      <div class="font-display text-xl sm:text-2xl font-bold tracking-tight">${cmd.en}</div>
+                      <div class="text-sm font-bold text-white/90 mt-0.5">${cmd.zh}</div>
+                      <p class="text-xs text-white/80 mt-2">${cmd.desc}</p>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function executeRobotCmd(cmdId) {
+      const dx = [0, 1, 0, -1];
+      const dy = [-1, 0, 1, 0];
+
+      if (cmdId === 'straight') {
+        appState.robotX = Math.max(0, Math.min(4, appState.robotX + dx[appState.robotDir]));
+        appState.robotY = Math.max(0, Math.min(4, appState.robotY + dy[appState.robotDir]));
+        appState.robotLastCmd = 'Go straight. (直走一步)';
+        speakText('Go straight.', true);
+      } else if (cmdId === 'left') {
+        appState.robotDir = (appState.robotDir + 3) % 4;
+        appState.robotLastCmd = 'Turn left. (向左轉向)';
+        speakText('Turn left.', true);
+      } else if (cmdId === 'right') {
+        appState.robotDir = (appState.robotDir + 1) % 4;
+        appState.robotLastCmd = 'Turn right. (向右轉向)';
+        speakText('Turn right.', true);
+      } else if (cmdId === 'walk') {
+        appState.robotX = Math.max(0, Math.min(4, appState.robotX + dx[appState.robotDir] * 2));
+        appState.robotY = Math.max(0, Math.min(4, appState.robotY + dy[appState.robotDir] * 2));
+        appState.robotLastCmd = 'Walk along this road. (沿路前進)';
+        speakText('Walk along this road.', true);
+      }
+
+      playTone('click');
+      if (!appState.robotCmdsTried.has(cmdId)) {
+        appState.robotCmdsTried.add(cmdId);
+        addScore(10);
+      }
+      if (appState.robotCmdsTried.size === 4) {
+        markStageComplete(4);
+        unlockBadge('commander', '指令指揮官');
+      }
+      renderCurrentView();
+    }
+
+    function resetRobot() {
+      appState.robotX = 1;
+      appState.robotY = 2;
+      appState.robotDir = 0;
+      appState.robotLastCmd = 'Reset to start position.';
+      renderCurrentView();
+    }
+
+    // --- STAGE 5: ASK FOR DIRECTIONS (Slide 9) ---
+    function renderStage5() {
+      const dialogues = [
+        {
+          place: 'bank',
+          zh: '銀行 (示範對話)',
+          ask: 'Excuse me. How do I get to the bank?',
+          reply: 'Go straight. Turn left.',
+          tip: '「Excuse me. How do I get to the + 地點?」是最禮貌實用的問路黃金句型！'
+        },
+        {
+          place: 'hospital',
+          zh: '醫院',
+          ask: 'Excuse me. How do I get to the hospital?',
+          reply: 'Walk along this road. It is on the corner of Spring Road and Sunny Street.',
+          tip: '結合「沿著這條路走」與「在轉角處」精準指路！'
+        },
+        {
+          place: 'post office',
+          zh: '郵局',
+          ask: 'Excuse me. How do I get to the post office?',
+          reply: 'Go straight for two blocks. It is across from the hospital.',
+          tip: 'blocks 代表「街區」，Go straight for two blocks = 直走兩個街區。'
+        },
+        {
+          place: 'toy store',
+          zh: '玩具店',
+          ask: 'Excuse me. How do I get to the toy store?',
+          reply: 'Turn right on Station Road. It is next to the restaurant.',
+          tip: '指出轉彎後的路名 (on Station Road) 與旁邊的地標 (next to...)。'
+        }
+      ];
+
+      const cur = dialogues[appState.dialogueDestIndex];
+
+      return `
+        <div class="space-y-5">
+          <!-- Header -->
+          <div class="glass-hud rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-indigo-600 uppercase tracking-wider">STAGE 05 · ROLEPLAY COMMUNICATION</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Ask for directions (對話連線)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">選擇不同目的地，點擊對話氣泡與角色進行英語問路跟讀練習！</p>
+            </div>
+
+            <!-- Destination Switcher -->
+            <div class="flex flex-wrap gap-2">
+              ${dialogues.map((d, idx) => `
+                <button onclick="setDialogueDest(${idx})" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition border ${
+                  appState.dialogueDestIndex === idx
+                    ? 'bg-indigo-600 text-white border-indigo-500 shadow-md'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'
+                }">
+                  📍 ${d.place} (${d.zh})
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Blurred City Street Backdrop with Dialogue Bubbles -->
+          <div class="relative iso-grid-bg rounded-[2rem] p-6 sm:p-10 border-2 border-white shadow-xl space-y-6">
+            <!-- Pixel Explorer Bubble -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div class="shrink-0 flex flex-col items-center">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 border-4 border-white shadow-lg flex items-center justify-center text-4xl">
+                  🧑‍🌾
+                </div>
+                <span class="mt-1.5 px-2.5 py-0.5 rounded-full bg-slate-800 text-white text-xs font-bold">Pixel Explorer</span>
+              </div>
+
+              <div onclick="playDialogueLine('${cur.ask}')" class="flex-1 glass-hud rounded-3xl p-5 sm:p-6 border-2 border-sky-300 hover:border-sky-500 cursor-pointer transition group relative">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-sky-600 uppercase">ASKING FOR DIRECTIONS · 點擊朗讀</span>
+                  <span class="text-lg group-hover:scale-125 transition-transform">🔊</span>
+                </div>
+                <p class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">
+                  "${cur.ask}"
+                </p>
+              </div>
+            </div>
+
+            <!-- Navigation Robot Bubble -->
+            <div class="flex flex-col-reverse sm:flex-row items-end sm:items-center justify-end gap-4">
+              <div onclick="playDialogueLine('${cur.reply}')" class="flex-1 max-w-2xl glass-hud rounded-3xl p-5 sm:p-6 border-2 border-emerald-300 hover:border-emerald-500 cursor-pointer transition group bg-emerald-50/60">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-emerald-700 uppercase">GIVING DIRECTIONS · 點擊朗讀</span>
+                  <span class="text-lg group-hover:scale-125 transition-transform">🔊</span>
+                </div>
+                <p class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">
+                  "${cur.reply}"
+                </p>
+              </div>
+
+              <div class="shrink-0 flex flex-col items-center">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 border-4 border-white shadow-lg flex items-center justify-center text-4xl">
+                  🤖
+                </div>
+                <span class="mt-1.5 px-2.5 py-0.5 rounded-full bg-slate-800 text-cyan-300 text-xs font-bold">Navigation Robot</span>
+              </div>
+            </div>
+
+            <!-- Play Full Conversation & Grammar Tip -->
+            <div class="pt-4 border-t border-slate-300/60 flex flex-wrap items-center justify-between gap-4">
+              <div class="text-xs sm:text-sm text-slate-700 bg-white/80 px-4 py-2.5 rounded-2xl border border-slate-200">
+                💡 <strong>句型解析：</strong>${cur.tip}
+              </div>
+              <button onclick="playDialogueLine('${cur.ask} ... ${cur.reply}')" class="voxel-btn px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm flex items-center gap-2">
+                <span>▶️</span>
+                <span>連續播放完整對話</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setDialogueDest(idx) {
+      appState.dialogueDestIndex = idx;
+      markStageComplete(5);
+      renderCurrentView();
+    }
+
+    function playDialogueLine(text) {
+      playTone('click');
+      speakText(text, true);
+      markStageComplete(5);
+    }
+
+    // --- STAGE 6: EXPLORER'S CHEAT SHEET (Slide 10) ---
+    function renderStage6() {
+      const columns = [
+        {
+          title: 'Places (目標地點)',
+          headerBg: 'from-slate-700 to-slate-800',
+          items: [
+            { en: 'hotel', zh: '飯店', icon: '🏨' },
+            { en: 'bank', zh: '銀行', icon: '🏦' },
+            { en: 'hospital', zh: '醫院', icon: '🏥' }
+          ]
+        },
+        {
+          title: 'Prepositions (雷達定位)',
+          headerBg: 'from-sky-700 to-blue-800',
+          items: [
+            { en: 'next to', zh: '在旁邊', icon: '🟦➡️🟩' },
+            { en: 'across from', zh: '在對面', icon: '🟨🛣️🟦' },
+            { en: 'on the corner of', zh: '在...的轉角處', icon: '➕📍' }
+          ]
+        },
+        {
+          title: 'Commands (移動操作)',
+          headerBg: 'from-indigo-700 to-purple-800',
+          items: [
+            { en: 'Go straight', zh: '直走', icon: '⬆️' },
+            { en: 'Turn left', zh: '左轉', icon: '↩️' },
+            { en: 'Turn right', zh: '右轉', icon: '↪️' }
+          ]
+        }
+      ];
+
+      markStageComplete(6);
+
+      return `
+        <div class="space-y-5">
+          <div class="glass-hud rounded-3xl p-5 text-center">
+            <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">STAGE 06 · KNOWLEDGE MATRIX</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Explorer's Cheat Sheet (城市探險家矩陣)</h2>
+            <p class="text-sm text-slate-600 mt-1">實戰導航前的終極小抄！點擊任一張積木卡片即可複習標準發音。</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${columns.map(col => `
+              <div class="glass-hud rounded-3xl overflow-hidden border-2 border-white shadow-lg flex flex-col">
+                <div class="bg-gradient-to-r ${col.headerBg} text-white py-3.5 px-5 text-center font-display font-bold text-lg">
+                  ${col.title}
+                </div>
+                <div class="p-4 space-y-3 flex-1">
+                  ${col.items.map(it => `
+                    <button onclick="speakText('${it.en}')" class="w-full p-4 rounded-2xl bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-400 transition flex items-center justify-between group shadow-sm">
+                      <div class="flex items-center gap-3">
+                        <span class="w-11 h-11 rounded-xl bg-slate-100 group-hover:bg-sky-100 flex items-center justify-center text-lg font-bold">
+                          ${it.icon}
+                        </span>
+                        <div class="text-left">
+                          <div class="font-display font-bold text-lg text-slate-800">${it.en}</div>
+                          <div class="text-xs text-slate-500">${it.zh}</div>
+                        </div>
+                      </div>
+                      <span class="text-sky-500 group-hover:scale-125 transition-transform">🔊</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- STAGE 7: MAP MISSION - FIND THE POLICE STATION (Slide 11) ---
+    function renderStage7() {
+      // Correct Sequence:
+      // Start at Supermarket -> 1. Turn right (south) -> 2. Go straight for two blocks -> 3. Turn left (east on Main St) -> 4. Go straight to Police Station!
+      const correctSeq = ['Turn right', 'Go straight', 'Turn left', 'Go straight'];
+      const stepLabels = [
+        '步驟 1：離開超市路口，往下方大道轉彎 (Turn right)',
+        '步驟 2：沿著大道直走兩個街區 (Go straight for two blocks)',
+        '步驟 3：在十字路口向左轉往警察局方向 (Turn left)',
+        '步驟 4：直走抵達終點 Police Station！(Go straight)'
+      ];
+
+      const currentStepIdx = appState.missionSteps.length;
+      const isComplete = appState.missionSolved;
+
+      return `
+        <div class="space-y-5">
+          <!-- Header -->
+          <div class="glass-hud rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-cyan-600 uppercase tracking-wider">STAGE 07 · PRACTICAL NAVIGATION</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Map mission: Find the police station (實戰導航)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">從左側 <strong>Supermarket</strong> 出發，依序點擊正確導航指令，點亮藍色光束抵達右上角 <strong>Police Station</strong>！</p>
+            </div>
+            <button onclick="resetMapMission()" class="px-4 py-2 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-300">
+              🔄 重新規劃路線
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: Isometric City Navigation Map with Blue Glowing Beam -->
+            <div class="lg:col-span-7 glass-hud rounded-3xl p-4 sm:p-5 border-2 border-sky-300/80">
+              <svg viewBox="0 0 600 400" class="w-full h-auto rounded-2xl bg-[#F2EFE7] border border-slate-300">
+                <!-- Isometric Road Network -->
+                <!-- Road A (Top-Left to Bottom-Center) -->
+                <polygon points="60,150 320,330 355,310 95,130" fill="#475569"/>
+                <line x1="78" y1="140" x2="338" y2="320" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="8 8"/>
+
+                <!-- Road B (Bottom-Left to Top-Right) -->
+                <polygon points="150,350 510,120 535,140 175,370" fill="#475569"/>
+                <line x1="162" y1="360" x2="522" y2="130" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="8 8"/>
+
+                <!-- Road C (Top-Center to Bottom-Right) -->
+                <polygon points="340,70 550,210 525,230 315,90" fill="#475569"/>
+
+                <!-- Start Building: SUPERMARKET (Left) -->
+                <g>
+                  <polygon points="105,120 65,100 65,65 105,85" fill="#22C55E"/>
+                  <polygon points="105,120 145,100 145,65 105,85" fill="#16A34A"/>
+                  <polygon points="105,85 65,65 105,45 145,65" fill="#FACC15"/>
+                  <rect x="68" y="42" width="74" height="15" rx="4" fill="#15803D" stroke="#FFF" stroke-width="1.5"/>
+                  <text x="105" y="52" text-anchor="middle" fill="#FFF" font-size="8.5" font-weight="800">SUPERMARKET</text>
+                  <!-- Explorer Avatar -->
+                  <circle cx="95" cy="148" r="14" fill="#F43F5E" stroke="#FFF" stroke-width="2"/>
+                  <text x="95" y="153" text-anchor="middle" font-size="14">👧</text>
+                </g>
+
+                <!-- Mid Landmark: FIRE STATION & BANK -->
+                <g opacity="0.9">
+                  <polygon points="270,150 235,132 235,100 270,118" fill="#EF4444"/>
+                  <polygon points="270,150 305,132 305,100 270,118" fill="#B91C1C"/>
+                  <polygon points="270,118 235,100 270,82 305,100" fill="#FCA5A5"/>
+                  <text x="270" y="76" text-anchor="middle" fill="#991B1B" font-size="9" font-weight="800">FIRE STATION</text>
+
+                  <polygon points="335,190 300,172 300,140 335,158" fill="#38BDF8"/>
+                  <polygon points="335,190 370,172 370,140 335,158" fill="#0284C7"/>
+                  <polygon points="335,158 300,140 335,122 370,140" fill="#BAE6FD"/>
+                  <text x="335" y="116" text-anchor="middle" fill="#0369A1" font-size="9" font-weight="800">BANK</text>
+                </g>
+
+                <!-- Destination: POLICE STATION (Top Right) -->
+                <g>
+                  <polygon points="510,105 465,82 465,42 510,65" fill="#2563EB"/>
+                  <polygon points="510,105 555,82 555,42 510,65" fill="#1D4ED8"/>
+                  <polygon points="510,65 465,42 510,19 555,42" fill="#93C5FD"/>
+                  <rect x="466" y="18" width="88" height="16" rx="4" fill="#1E3A8A" stroke="#FFF" stroke-width="1.5"/>
+                  <text x="510" y="29" text-anchor="middle" fill="#FFF" font-size="8.5" font-weight="800">POLICE STATION</text>
+                </g>
+
+                <!-- Progressive Blue Glowing Navigation Beam -->
+                ${currentStepIdx >= 1 ? `
+                  <line x1="95" y1="152" x2="215" y2="235" stroke="#0EA5E9" stroke-width="8" stroke-linecap="round" class="path-flow"/>
+                ` : ''}
+                ${currentStepIdx >= 2 ? `
+                  <line x1="215" y1="235" x2="365" y2="140" stroke="#0EA5E9" stroke-width="8" stroke-linecap="round" class="path-flow"/>
+                ` : ''}
+                ${currentStepIdx >= 3 ? `
+                  <line x1="365" y1="140" x2="435" y2="95" stroke="#0EA5E9" stroke-width="8" stroke-linecap="round" class="path-flow"/>
+                ` : ''}
+                ${currentStepIdx >= 4 ? `
+                  <line x1="435" y1="95" x2="485" y2="125" stroke="#10B981" stroke-width="9" stroke-linecap="round" class="path-flow"/>
+                  <circle cx="485" cy="125" r="16" fill="#10B981" stroke="#FFF" stroke-width="2"/>
+                  <text x="485" y="130" text-anchor="middle" font-size="14">🎉</text>
+                ` : ''}
+              </svg>
+            </div>
+
+            <!-- Right: Command Sequence Controller -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="glass-hud rounded-3xl p-5 border-2 border-sky-300">
+                <div class="text-xs font-bold text-sky-600 uppercase">NAVIGATION PROMPT</div>
+                <div class="font-display text-lg font-bold text-slate-800 mt-1">
+                  Use: "Go straight for ... blocks. Turn ... on ... Street."
+                </div>
+
+                <!-- Step Progress List -->
+                <div class="mt-4 space-y-2">
+                  ${correctSeq.map((cmd, idx) => {
+                    const done = idx < currentStepIdx;
+                    const isCurrent = idx === currentStepIdx;
+                    return `
+                      <div class="p-3 rounded-xl text-xs font-bold border flex items-center justify-between ${
+                        done
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                          : isCurrent
+                            ? 'bg-sky-50 border-sky-400 text-sky-900 shadow-sm'
+                            : 'bg-slate-50 border-slate-200 text-slate-400'
+                      }">
+                        <span>${done ? '✅' : isCurrent ? '👉' : '🔒'} ${stepLabels[idx]}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Command Buttons -->
+                ${!isComplete ? `
+                  <div class="mt-5">
+                    <div class="text-xs font-bold text-slate-500 mb-2">請選擇第 ${currentStepIdx + 1} 步指令：</div>
+                    <div class="grid grid-cols-3 gap-2">
+                      <button onclick="submitMissionStep('Go straight')" class="voxel-btn py-3 px-2 rounded-2xl bg-amber-400 text-slate-900 font-bold text-xs sm:text-sm border border-amber-500">
+                        ⬆️ Go straight
+                      </button>
+                      <button onclick="submitMissionStep('Turn left')" class="voxel-btn py-3 px-2 rounded-2xl bg-sky-500 text-white font-bold text-xs sm:text-sm border border-sky-400">
+                        ↩️ Turn left
+                      </button>
+                      <button onclick="submitMissionStep('Turn right')" class="voxel-btn py-3 px-2 rounded-2xl bg-rose-500 text-white font-bold text-xs sm:text-sm border border-rose-400">
+                        ↪️ Turn right
+                      </button>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="mt-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-center shadow-lg">
+                    <div class="font-display font-bold text-lg">🚓 任務成功！抵達警察局！</div>
+                    <p class="text-xs text-emerald-100 mt-1">你已成功運用英語導航指令完成實戰任務！</p>
+                    <button onclick="nextStage()" class="mt-3 px-5 py-2 rounded-xl bg-white text-emerald-700 font-bold text-sm">
+                      前往最終關卡：Exit ticket 任務結算 ➡️
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitMissionStep(chosenCmd) {
+      const correctSeq = ['Turn right', 'Go straight', 'Turn left', 'Go straight'];
+      const idx = appState.missionSteps.length;
+      if (idx >= correctSeq.length) return;
+
+      if (chosenCmd === correctSeq[idx]) {
+        playTone('success');
+        appState.missionSteps.push(chosenCmd);
+        addScore(15);
+        const spoken = idx === 1 ? 'Go straight for two blocks.' : `${chosenCmd}.`;
+        speakText(spoken, true);
+
+        if (appState.missionSteps.length === correctSeq.length) {
+          appState.missionSolved = true;
+          markStageComplete(7);
+          speakText('Great job! You arrived at the police station!', false);
+        }
+      } else {
+        playTone('error');
+        speakText('Oops, wrong direction. Try again.', false);
+        showToast('🚧', '方向偏離路線！', `提示：這一步需要「${correctSeq[idx]}」`);
+      }
+      renderCurrentView();
+    }
+
+    function resetMapMission() {
+      appState.missionSteps = [];
+      appState.missionSolved = false;
+      renderCurrentView();
+    }
+
+    // --- STAGE 8: EXIT TICKET (Slide 12) ---
+    function renderStage8() {
+      const questions = [
+        {
+          key: 'q1',
+          num: '1',
+          prompt: '直走兩個街區 →',
+          suffix: '',
+          correct: 'Go straight for two blocks',
+          options: ['Go straight for two blocks', 'Turn left for two blocks', 'Across from two blocks']
+        },
+        {
+          key: 'q2',
+          num: '2',
+          prompt: '在醫院對面 →',
+          suffix: '',
+          correct: 'across from the hospital',
+          options: ['between the hospital', 'across from the hospital', 'on the corner of the hospital']
+        },
+        {
+          key: 'q3',
+          num: '3',
+          prompt: 'How do I',
+          suffix: 'to the bank?',
+          correct: 'get',
+          options: ['go', 'get', 'turn']
+        }
+      ];
+
+      const allCorrect =
+        appState.exitSubmitted &&
+        appState.exitAnswers.q1 === questions[0].correct &&
+        appState.exitAnswers.q2 === questions[1].correct &&
+        appState.exitAnswers.q3 === questions[2].correct;
+
+      return `
+        <div class="space-y-6">
+          <div class="glass-dark-hud rounded-[2rem] p-6 sm:p-10 text-white border-2 border-sky-400/70 shadow-2xl max-w-4xl mx-auto">
+            <div class="text-center mb-7">
+              <span class="px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-extrabold uppercase tracking-widest">
+                STAGE 08 · FINAL MISSION CHECKOUT
+              </span>
+              <h2 class="font-display text-3xl sm:text-5xl font-extrabold mt-2 tracking-tight">
+                Exit ticket (任務結算)
+              </h2>
+              <p class="text-slate-300 text-sm mt-2">完成以下三道核心通關題，即可領取「City Explorer 城市探險家結業證書」！</p>
+            </div>
+
+            <!-- 3 Questions -->
+            <div class="space-y-4">
+              ${questions.map(q => {
+                const selected = appState.exitAnswers[q.key];
+                const isRight = selected === q.correct;
+                return `
+                  <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border ${
+                    appState.exitSubmitted
+                      ? isRight ? 'border-emerald-400' : 'border-rose-400'
+                      : 'border-slate-700'
+                  }">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <div class="font-display text-lg sm:text-xl font-bold flex flex-wrap items-center gap-2">
+                        <span class="text-sky-400">${q.num}.</span>
+                        <span>${q.prompt}</span>
+                        <span class="px-3 py-0.5 rounded-lg bg-slate-900 border-b-2 border-emerald-400 text-emerald-300 min-w-[110px] text-center">
+                          ${selected || '______'}
+                        </span>
+                        ${q.suffix ? `<span>${q.suffix}</span>` : ''}
+                      </div>
+
+                      ${appState.exitSubmitted ? `
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isRight ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                          ${isRight ? '✅ 正確' : `❌ 正解：${q.correct}`}
+                        </span>
+                      ` : ''}
+                    </div>
+
+                    <!-- Option Pills -->
+                    <div class="flex flex-wrap gap-2">
+                      ${q.options.map(opt => `
+                        <button onclick="selectExitOption('${q.key}', '${opt}')"
+                          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition border ${
+                            selected === opt
+                              ? 'bg-sky-500 text-white border-sky-300 shadow-md'
+                              : 'bg-slate-700/80 text-slate-200 border-slate-600 hover:bg-slate-600'
+                          }">
+                          ${opt}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Submit Button -->
+            <div class="mt-7 text-center">
+              <button onclick="submitExitTicket()" class="voxel-btn px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-display font-extrabold text-lg border-2 border-emerald-200 shadow-lg">
+                🚀 提交任務結算單 (Submit Exit Ticket)
+              </button>
+            </div>
+
+            <!-- Certificate Banner on Full Pass -->
+            ${allCorrect ? `
+              <div class="mt-8 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-white text-slate-900 border-4 border-amber-400 shadow-2xl text-center relative overflow-hidden">
+                <div class="text-4xl mb-2">🏆🎖️🌟</div>
+                <div class="text-xs font-extrabold text-amber-700 uppercase tracking-widest">OFFICIAL EXPLORER CERTIFICATE</div>
+                <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">
+                  City Explorer 城市探險家結業證書
+                </h3>
+                <p class="text-sm text-slate-600 mt-2 max-w-lg mx-auto">
+                  恭喜你順利完成 <strong>CITY QUEST: MISSION 03</strong> 全部學習任務，精通城市地點單字、空間方位介系詞與英語問路導航指令！
+                </p>
+                <div class="mt-4 inline-flex items-center gap-4 px-5 py-2.5 rounded-2xl bg-amber-400/30 border border-amber-400 font-display font-bold text-amber-900">
+                  <span>總積分：${appState.score} 分</span>
+                  <span>|</span>
+                  <span>徽章：${appState.badges.size} / 5 枚</span>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectExitOption(key, val) {
+      appState.exitAnswers[key] = val;
+      appState.exitSubmitted = false;
+      playTone('click');
+      speakText(val, false);
+      renderCurrentView();
+    }
+
+    function submitExitTicket() {
+      const { q1, q2, q3 } = appState.exitAnswers;
+      if (!q1 || !q2 || !q3) {
+        playTone('error');
+        showToast('📝', '還有題目未作答！', '請先為第 1、2、3 題選擇答案再提交。');
+        return;
+      }
+
+      appState.exitSubmitted = true;
+      const isAllRight =
+        q1 === 'Go straight for two blocks' &&
+        q2 === 'across from the hospital' &&
+        q3 === 'get';
+
+      if (isAllRight) {
+        playTone('success');
+        markStageComplete(8);
+        unlockBadge('explorer', '城市探險家大師');
+        speakText('Congratulations! Mission 3 complete! You are a certified City Explorer!', false);
+        launchConfetti();
+      } else {
+        playTone('error');
+        showToast('💡', '差一點就全對囉！', '請檢視紅色標記的題目並修正答案！');
+      }
+      renderCurrentView();
+    }
+
+    // ==========================================
+    // 6. CONFETTI CELEBRATION ANIMATION
+    // ==========================================
+    function launchConfetti() {
+      const colors = ['#38BDF8', '#10B981', '#F59E0B', '#F43F5E', '#A855F7', '#FACC15'];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.width = `${8 + Math.random() * 8}px`;
+        piece.style.height = `${8 + Math.random() * 12}px`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animationDuration = `${2.2 + Math.random() * 2.2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4800);
+      }
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>

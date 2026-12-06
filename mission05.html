@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITY QUEST: MISSION 05 · London diary (任務 05：倫敦旅遊日記)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --stud-bg: #F6F4EC;
+      --stud-dot: #E2DEC9;
+      --stud-highlight: #FFFFFF;
+      --brick-red: #E53935;
+      --brick-red-dark: #B71C1C;
+      --brick-blue: #1E88E5;
+      --brick-blue-dark: #0D47A1;
+      --brick-yellow: #FDD835;
+      --brick-yellow-dark: #F57F17;
+      --brick-green: #43A047;
+      --brick-green-dark: #1B5E20;
+      --brick-slate: #1E293B;
+    }
+
+    /* Authentic LEGO Stud Baseplate Background */
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background-color: var(--stud-bg);
+      background-image:
+        radial-gradient(circle at 14px 14px, var(--stud-highlight) 3.5px, transparent 4px),
+        radial-gradient(circle at 16px 16px, var(--stud-dot) 4.2px, transparent 5px);
+      background-size: 32px 32px;
+      color: var(--brick-slate);
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', 'Noto Sans TC', monospace;
+    }
+
+    /* Tactile 3D Toy Brick Card & Buttons */
+    .brick-panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid #CBD5E1;
+      box-shadow:
+        0 6px 0 #94A3B8,
+        0 12px 24px rgba(15, 23, 42, 0.12),
+        inset 0 2px 0 #FFFFFF;
+    }
+
+    .brick-btn {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      position: relative;
+    }
+    .brick-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .brick-btn:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .brick-red {
+      background-color: var(--brick-red);
+      border: 2px solid #FF8A80;
+      box-shadow: 0 5px 0 var(--brick-red-dark), 0 8px 15px rgba(183, 28, 28, 0.25);
+      color: #FFFFFF;
+    }
+    .brick-red:active:not(:disabled) { box-shadow: 0 1px 0 var(--brick-red-dark); }
+
+    .brick-blue {
+      background-color: var(--brick-blue);
+      border: 2px solid #82B1FF;
+      box-shadow: 0 5px 0 var(--brick-blue-dark), 0 8px 15px rgba(13, 71, 161, 0.25);
+      color: #FFFFFF;
+    }
+    .brick-blue:active:not(:disabled) { box-shadow: 0 1px 0 var(--brick-blue-dark); }
+
+    .brick-yellow {
+      background-color: var(--brick-yellow);
+      border: 2px solid #FFF59D;
+      box-shadow: 0 5px 0 var(--brick-yellow-dark), 0 8px 15px rgba(245, 127, 23, 0.25);
+      color: #1E293B;
+    }
+    .brick-yellow:active:not(:disabled) { box-shadow: 0 1px 0 var(--brick-yellow-dark); }
+
+    .brick-green {
+      background-color: var(--brick-green);
+      border: 2px solid #A5D6A7;
+      box-shadow: 0 5px 0 var(--brick-green-dark), 0 8px 15px rgba(27, 94, 32, 0.25);
+      color: #FFFFFF;
+    }
+    .brick-green:active:not(:disabled) { box-shadow: 0 1px 0 var(--brick-green-dark); }
+
+    /* Decorative Top Studs Bar */
+    .studs-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: -12px;
+      margin-bottom: 6px;
+      pointer-events: none;
+    }
+    .stud-nub {
+      width: 18px;
+      height: 7px;
+      border-radius: 3px 3px 0 0;
+      background: inherit;
+      filter: brightness(1.06);
+      border-top: 2px solid rgba(255, 255, 255, 0.65);
+      border-left: 1px solid rgba(0, 0, 0, 0.15);
+      border-right: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    /* Spinning Gold Question Coin */
+    @keyframes coinBob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.05); }
+    }
+    .coin-bob {
+      animation: coinBob 2.2s ease-in-out infinite;
+    }
+
+    /* Brick Confetti Drop */
+    @keyframes brickFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(540deg); opacity: 0.9; }
+    }
+    .brick-confetti {
+      position: fixed;
+      top: -24px;
+      z-index: 100;
+      pointer-events: none;
+      border-radius: 3px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+      animation: brickFall linear forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- TOP LEGO BRICK HUD HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-slate-300 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToStage(0)">
+          <div class="w-10 h-10 rounded-xl brick-red flex items-center justify-center font-pixel text-xs shadow">
+            05
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-pixel text-xs sm:text-sm text-blue-700 tracking-tight">CITY QUEST</span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-300 text-slate-900 text-[11px] font-extrabold border border-amber-500">MISSION 05</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-700">London diary · 倫敦旅遊日記</p>
+          </div>
+        </div>
+
+        <!-- Center Progress Brick Bar -->
+        <div class="hidden lg:flex flex-col flex-1 max-w-xs mx-4">
+          <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-1">
+            <span>🧱 積木完成進度</span>
+            <span id="hud-pct" class="text-blue-600">0%</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-200 rounded-lg p-0.5 border-2 border-slate-300">
+            <div id="hud-bar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-green-500 rounded transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Slide Overview, UK TTS Speed, Sound Toggle, Score & Badges -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button onclick="toggleOverview()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 transition flex items-center gap-1.5">
+            <span id="mode-icon">🗂️</span>
+            <span id="mode-text">11頁總覽</span>
+          </button>
+
+          <button onclick="toggleSpeechSpeed()" title="切換英式英語語速 (en-GB)" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-800 border-2 border-blue-300 transition flex items-center gap-1">
+            <span>🇬🇧🔊</span>
+            <span id="speed-label">1.0x</span>
+          </button>
+
+          <button onclick="toggleSound()" title="開啟/關閉積木音效" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 transition">
+            <span id="sfx-icon">🔔</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 border-2 border-amber-400 text-xs sm:text-sm font-black text-slate-900">
+            <span>🧱 <span id="hud-xp">0</span></span>
+            <span class="text-amber-500">|</span>
+            <span title="已解鎖徽章">🏅 <span id="hud-badges">0</span>/6</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Tabs Navigation -->
+      <nav id="stage-nav" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Injected by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- FLOATING BRICK TOAST BANNER -->
+  <div id="brick-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transform translate-y-24 opacity-0 transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl border-2 border-amber-400 shadow-2xl flex items-center gap-3">
+      <span id="toast-emoji" class="text-2xl">🧱</span>
+      <div>
+        <div id="toast-title" class="font-bold text-xs text-amber-300 uppercase">BRICK SNAP!</div>
+        <div id="toast-body" class="text-xs sm:text-sm font-medium">Ready!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN STAGE WORKSPACE -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+    <!-- Dynamic Content -->
+  </main>
+
+  <!-- BOTTOM STAGE FOOTER -->
+  <footer id="stage-footer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-6 pt-2 flex items-center justify-between">
+    <button id="btn-prev" onclick="prevStage()" class="brick-btn px-4 py-2.5 rounded-xl bg-white text-slate-800 font-extrabold text-xs sm:text-sm border-2 border-slate-300 shadow flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+      <span>⬅️</span>
+      <span>上一關</span>
+    </button>
+
+    <div class="hidden sm:block px-4 py-1.5 rounded-full bg-white/90 border-2 border-slate-300 text-xs font-extrabold text-slate-600">
+      <span id="footer-info">Stage 0 / 7 · Slide 1</span>
+    </div>
+
+    <button id="btn-next" onclick="nextStage()" class="brick-btn brick-blue px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2">
+      <span id="next-label">下一關</span>
+      <span>➡️</span>
+    </button>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. CURRICULUM DATA & STATE (London_City_Quest)
+    // ==========================================
+    const STAGES = [
+      { id: 0, short: '0. 任務封面', title: 'CITY QUEST: MISSION 05 · London diary', subtitle: '任務 05：倫敦旅遊日記', slideRef: 'Slide 1' },
+      { id: 1, short: '1. 旅遊暖身', title: 'What do you do when traveling?', subtitle: 'Choose two. 選出兩項旅遊時最常做的事', slideRef: 'Slide 2' },
+      { id: 2, short: '2. 閱讀主旨', title: 'Read for the main idea (pp.103–104)', subtitle: '聚光燈閱讀：找出日記的核心主題', slideRef: 'Slide 3' },
+      { id: 3, short: '3. 倫敦四站日記', title: 'London Diary Journey (倫敦四站遊記)', subtitle: 'First · After that · Around 12:30 · Finally 翻轉金幣問答', slideRef: 'Slides 4–7' },
+      { id: 4, short: '4. 行程排排看', title: 'Put the trip in order (積木軌道排序)', subtitle: '將四座倫敦地標積木按時間順序嵌入軌道', slideRef: 'Slide 8' },
+      { id: 5, short: '5. 單字偵探', title: 'Word detective (單字偵探工具箱)', subtitle: 'Action · Objects · Modifiers 三大積木工具箱與配對挑戰', slideRef: 'Slide 9' },
+      { id: 6, short: '6. 規劃我的旅行', title: 'Plan your own trip (積木造句工坊)', subtitle: '用 First, Then, Finally 打造專屬英文旅遊日記', slideRef: 'Slide 10' },
+      { id: 7, short: '7. 任務結算', title: 'Exit ticket (通關驗票蓋章)', subtitle: '完成三題日記檢測並領取「倫敦日記大師」徽章', slideRef: 'Slide 11' }
+    ];
+
+    const SLIDE_OVERVIEW = [
+      { slide: 1, stageId: 0, color: 'brick-blue', title: 'CITY QUEST: MISSION 05', desc: '倫敦旅遊日記積木書封面（大笨鐘、倫敦眼、雙層巴士）' },
+      { slide: 2, stageId: 1, color: 'brick-green', title: 'What do you do when traveling?', desc: 'Take pictures / Enjoy local food / Visit landmarks (Choose two)' },
+      { slide: 3, stageId: 2, color: 'brick-yellow', title: 'Read for the main idea (pp.103–104)', desc: 'A. A day in London / B. A day at school / C. A day at home' },
+      { slide: 4, stageId: 3, color: 'brick-red', title: 'First → Hyde Park', desc: 'How did they go there? / What did they do there?' },
+      { slide: 5, stageId: 3, color: 'brick-blue', title: 'After that → Big Ben', desc: 'How did they get there? / What did Yuki hear?' },
+      { slide: 6, stageId: 3, color: 'brick-red', title: "Around 12:30 → Shakespeare's Globe", desc: 'Where did they go? / What did they see?' },
+      { slide: 7, stageId: 3, color: 'brick-yellow', title: 'Finally → River Thames', desc: 'What did they do on the River Thames? (Afternoon tea)' },
+      { slide: 8, stageId: 4, color: 'brick-green', title: 'Put the trip in order', desc: 'A. Big Ben / B. River Thames / C. Hyde Park / D. Globe' },
+      { slide: 9, stageId: 5, color: 'brick-red', title: 'Word detective (單字偵探)', desc: 'Action (hit, play, experience) · Objects · Modifiers' },
+      { slide: 10, stageId: 6, color: 'brick-blue', title: 'Plan your own trip', desc: 'I want to visit... First / Then / Finally 積木拼圖造句' },
+      { slide: 11, stageId: 7, color: 'brick-green', title: 'Exit ticket (任務結算)', desc: '三題通關蓋章測驗與倫敦日記大師證書' }
+    ];
+
+    const DIARY_STOPS = [
+      {
+        id: 'hyde',
+        seq: 'First',
+        seqColor: 'brick-red',
+        place: 'Hyde Park',
+        zh: '海德公園',
+        icon: '🌳🦆',
+        slide: 'Slide 4',
+        q1: 'How did they go there?',
+        a1: 'By metro. (They took the metro.)',
+        a1Zh: '搭地鐵去的。',
+        q2: 'What did they do there?',
+        a2: 'They went bird watching.',
+        a2Zh: '他們在那裡賞鳥。',
+        summary: 'First, Yuki and her family went to Hyde Park by metro. They went bird watching by the pond.'
+      },
+      {
+        id: 'bigben',
+        seq: 'After that',
+        seqColor: 'brick-blue',
+        place: 'Big Ben',
+        zh: '大笨鐘',
+        icon: '🕰️🎵',
+        slide: 'Slide 5',
+        q1: 'How did they get there?',
+        a1: 'By bus. (They took a bus.)',
+        a1Zh: '搭雙層巴士去的。',
+        q2: 'What did Yuki hear?',
+        a2: 'She heard the wonderful sound of the bell.',
+        a2Zh: '她聽到了大笨鐘美妙的鐘聲。',
+        summary: 'After that, they went to Big Ben by bus. Yuki heard the wonderful sound of the bell!'
+      },
+      {
+        id: 'globe',
+        seq: 'Around 12:30',
+        seqColor: 'brick-red',
+        place: "Shakespeare's Globe",
+        zh: '莎士比亞環球劇場',
+        icon: '🎭🏛️',
+        slide: 'Slide 6',
+        q1: 'Where did they go?',
+        a1: "They went to Shakespeare's Globe.",
+        a1Zh: '他們去了莎士比亞環球劇場。',
+        q2: 'What did they see?',
+        a2: 'They saw a play.',
+        a2Zh: '他們看了一場精彩的戲劇。',
+        summary: "Around 12:30, they went to Shakespeare's Globe and saw a wonderful play."
+      },
+      {
+        id: 'thames',
+        seq: 'Finally',
+        seqColor: 'brick-yellow',
+        place: 'River Thames',
+        zh: '泰晤士河',
+        icon: '🚢🍰',
+        slide: 'Slide 7',
+        q1: 'What did they do on the River Thames?',
+        a1: 'They experienced afternoon tea on a boat.',
+        a1Zh: '他們在遊船上體驗了英式下午茶！',
+        q2: 'How was their day in London?',
+        a2: 'It was a wonderful day in London!',
+        a2Zh: '這是倫敦超棒的一天！',
+        summary: 'Finally, they took a boat on the River Thames and experienced traditional afternoon tea.'
+      }
+    ];
+
+    const WORD_TOOLBOXES = [
+      {
+        id: 'action',
+        category: 'Action (動作 / 動詞)',
+        headerClass: 'brick-red',
+        panelBorder: 'border-red-400',
+        bgTint: 'bg-red-50/70',
+        icon: '🧰',
+        words: [
+          { word: 'hit → hit', speak: 'hit, past tense hit', pos: '動詞 (過去式同形)', zh: '敲響；撞擊', example: 'The hammer hit the big bell.' },
+          { word: 'play', speak: 'play', pos: '名詞 / 動詞', zh: '戲劇；表演（名詞）', example: "They saw a play at Shakespeare's Globe." },
+          { word: 'experience', speak: 'experience', pos: '動詞 / 名詞', zh: '體驗；經歷', example: 'They experienced afternoon tea on a boat.' }
+        ]
+      },
+      {
+        id: 'objects',
+        category: 'Objects (事物 / 名詞)',
+        headerClass: 'brick-blue',
+        panelBorder: 'border-blue-400',
+        bgTint: 'bg-blue-50/70',
+        icon: '📦',
+        words: [
+          { word: 'sound', speak: 'sound', pos: '名詞', zh: '聲音；聲響', example: 'Yuki heard the wonderful sound of the bell.' },
+          { word: 'bell', speak: 'bell', pos: '名詞', zh: '鐘；鈴', example: 'Big Ben has a huge, famous bell.' }
+        ]
+      },
+      {
+        id: 'modifiers',
+        category: 'Modifiers (修飾詞)',
+        headerClass: 'brick-yellow',
+        panelBorder: 'border-amber-400',
+        bgTint: 'bg-amber-50/70',
+        icon: '✨',
+        words: [
+          { word: 'wonderful', speak: 'wonderful', pos: '形容詞', zh: '美妙的；極好的', example: 'We had a wonderful time in London!' },
+          { word: 'around', speak: 'around', pos: '介系詞 / 副詞', zh: '大約；在……周圍', example: "Around 12:30, they visited Shakespeare's Globe." }
+        ]
+      }
+    ];
+
+    const BADGES = [
+      { id: 'warmup', name: '旅遊達人', icon: '📸', desc: '選出兩項旅遊必做活動' },
+      { id: 'reader', name: '日記主旨偵探', icon: '📖', desc: '正確找出閱讀文章主旨' },
+      { id: 'explorer', name: '倫敦四站探險家', icon: '🪙', desc: '翻開全部 8 枚日記問答金幣' },
+      { id: 'sequencer', name: '積木軌道工程師', icon: '🧱', desc: '正確排列倫敦四站行程順序' },
+      { id: 'detective', name: '單字工具箱偵探', icon: '🔍', desc: '開啟三大工具箱並完成單字配對' },
+      { id: 'master', name: '倫敦旅遊日記大師', icon: '🏆', desc: '通過 Exit Ticket 三題通關蓋章' }
+    ];
+
+    const state = {
+      currentStage: 0,
+      overviewMode: false,
+      speechRate: 1.0,
+      soundOn: true,
+      xp: 0,
+      completedStages: new Set(),
+      badges: new Set(),
+
+      // Stage 1: Warm-up (Choose two)
+      warmupSelected: new Set(),
+
+      // Stage 2: Reading Main Idea
+      showReadingDrawer: false,
+      mainIdeaChoice: null, // 'A', 'B', 'C'
+
+      // Stage 3: 4 Diary Stops & Flipped Coins
+      activeStopIndex: 0,
+      flippedCoins: new Set(), // e.g., 'hyde_1', 'hyde_2'
+
+      // Stage 4: Sequencing Puzzle (Correct: ['C', 'A', 'D', 'B'])
+      sequenceSlots: [], // array of brick IDs: 'C', 'A', 'D', 'B'
+      sequenceChecked: false,
+
+      // Stage 5: Word Detective Toolboxes + Mini Quiz
+      openToolboxes: new Set(['action', 'objects', 'modifiers']),
+      wordsHeard: new Set(),
+      vocabQuizIdx: 0,
+      vocabQuizScore: 0,
+      vocabQuizFeedback: null,
+
+      // Stage 6: Plan Your Own Trip
+      tripPlan: {
+        place: 'London',
+        first: 'visit Hyde Park and go bird watching',
+        then: 'take a red bus to Big Ben',
+        finally: 'enjoy afternoon tea on a boat'
+      },
+      diaryCardGenerated: false,
+
+      // Stage 7: Exit Ticket
+      exitAnswers: { q1: '', q2: '', q3: '' },
+      exitStamped: false
+    };
+
+    // ==========================================
+    // 2. BRITISH ENGLISH TTS & LEGO SNAP SFX
+    // ==========================================
+    function speakUK(text, showNotification = true) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-GB';
+          utter.rate = state.speechRate;
+          utter.pitch = 1.04;
+
+          const voices = window.speechSynthesis.getVoices();
+          const ukVoice = voices.find(v => v.lang.includes('en-GB') && (v.name.includes('Google') || v.name.includes('Daniel') || v.name.includes('Kate') || v.name.includes('Natural')))
+                       || voices.find(v => v.lang.includes('en-GB'))
+                       || voices.find(v => v.lang.startsWith('en'));
+          if (ukVoice) utter.voice = ukVoice;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+
+      if (showNotification) {
+        showToast('🇬🇧', 'British English (en-GB)', `"${text}"`);
+      }
+    }
+
+    function playBrickSFX(type = 'snap') {
+      if (!state.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+
+        if (type === 'snap') {
+          // Crisp plastic brick click-snap
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(1450, now + 0.045);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'coin' || type === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          if (type === 'win') osc.frequency.setValueAtTime(1046.5, now + 0.24);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.22);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSpeechSpeed() {
+      state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+      document.getElementById('speed-label').textContent = state.speechRate === 1.0 ? '1.0x' : '0.75x慢速';
+      speakUK('Hello! Let us read the London diary.', true);
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('sfx-icon').textContent = state.soundOn ? '🔔' : '🔕';
+      if (state.soundOn) playBrickSFX('snap');
+    }
+
+    let toastTimer = null;
+    function showToast(emoji, title, body) {
+      const el = document.getElementById('brick-toast');
+      document.getElementById('toast-emoji').textContent = emoji;
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      el.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-24', 'opacity-0');
+      }, 2400);
+    }
+
+    function addXP(pts) {
+      state.xp += pts;
+      updateHUD();
+    }
+
+    function unlockBadge(badgeId) {
+      if (!state.badges.has(badgeId)) {
+        state.badges.add(badgeId);
+        const b = BADGES.find(item => item.id === badgeId);
+        addXP(50);
+        playBrickSFX('win');
+        showToast(b ? b.icon : '🏅', '解鎖榮譽積木徽章！', `${b ? b.name : badgeId} (+50 積木分)`);
+        updateHUD();
+      }
+    }
+
+    function completeStage(stageId) {
+      if (!state.completedStages.has(stageId)) {
+        state.completedStages.add(stageId);
+        addXP(20);
+        updateHUD();
+      }
+    }
+
+    // ==========================================
+    // 3. CUSTOM BRICK-BUILT SVG ILLUSTRATIONS
+    // ==========================================
+    function svgBrickDiaryCover() {
+      return `
+        <svg viewBox="0 0 460 230" class="w-full max-w-xl mx-auto drop-shadow-lg select-none">
+          <!-- Left: Brick Big Ben -->
+          <g transform="translate(22, 24)">
+            <rect x="18" y="45" width="44" height="145" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+            <polygon points="18,45 40,12 62,45" fill="#B45309" stroke="#78350F" stroke-width="2"/>
+            <rect x="37" y="2" width="6" height="12" fill="#FACC15"/>
+            <!-- Clock Face -->
+            <rect x="24" y="56" width="32" height="32" rx="4" fill="#FFFBEB" stroke="#78350F" stroke-width="2.5"/>
+            <circle cx="40" cy="72" r="11" fill="none" stroke="#1E293B" stroke-width="2"/>
+            <line x1="40" y1="72" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/>
+            <line x1="40" y1="72" x2="46" y2="72" stroke="#1E293B" stroke-width="2"/>
+            <!-- Tower Brick Stripes -->
+            <line x1="18" y1="105" x2="62" y2="105" stroke="#92400E" stroke-width="2"/>
+            <line x1="18" y1="135" x2="62" y2="135" stroke="#92400E" stroke-width="2"/>
+            <line x1="18" y1="165" x2="62" y2="165" stroke="#92400E" stroke-width="2"/>
+          </g>
+
+          <!-- Center: Brick-Bound Open Travel Diary Book -->
+          <g transform="translate(105, 18)">
+            <!-- Blue & Red Brick Hardcover -->
+            <rect x="0" y="10" width="250" height="175" rx="10" fill="#1E88E5" stroke="#0D47A1" stroke-width="3"/>
+            <rect x="115" y="10" width="20" height="175" fill="#E53935"/>
+            <!-- Cream Diary Pages -->
+            <path d="M 14 20 Q 70 12 125 22 L 125 174 Q 70 164 14 172 Z" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+            <path d="M 236 20 Q 180 12 125 22 L 125 174 Q 180 164 236 172 Z" fill="#FFFBEB" stroke="#CBD5E1" stroke-width="2"/>
+            <!-- Page Lines -->
+            <line x1="30" y1="50" x2="108" y2="50" stroke="#E2E8F0" stroke-width="2"/>
+            <line x1="30" y1="75" x2="108" y2="75" stroke="#E2E8F0" stroke-width="2"/>
+            <line x1="30" y1="100" x2="108" y2="100" stroke="#E2E8F0" stroke-width="2"/>
+            <line x1="30" y1="125" x2="108" y2="125" stroke="#E2E8F0" stroke-width="2"/>
+            <line x1="142" y1="50" x2="220" y2="50" stroke="#E2E8F0" stroke-width="2"/>
+            <line x1="142" y1="75" x2="220" y2="75" stroke="#E2E8F0" stroke-width="2"/>
+            <line x1="142" y1="100" x2="220" y2="100" stroke="#E2E8F0" stroke-width="2"/>
+            <line x1="142" y1="125" x2="220" y2="125" stroke="#E2E8F0" stroke-width="2"/>
+            <!-- Bookmark Ribbon -->
+            <polygon points="180,172 194,172 194,202 187,194 180,202" fill="#E53935"/>
+          </g>
+
+          <!-- Right: Brick London Eye -->
+          <g transform="translate(362, 26)">
+            <line x1="42" y1="88" x2="14" y2="165" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+            <line x1="42" y1="88" x2="70" y2="165" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="42" cy="88" r="46" fill="none" stroke="#CBD5E1" stroke-width="4"/>
+            ${Array.from({ length: 8 }).map((_, i) => {
+              const rad = (i * 45) * Math.PI / 180;
+              const cx = 42 + 46 * Math.cos(rad);
+              const cy = 88 + 46 * Math.sin(rad);
+              const cols = ['#E53935', '#1E88E5', '#FDD835', '#43A047'];
+              return `<rect x="${cx - 6}" y="${cy - 5}" width="12" height="10" rx="2" fill="${cols[i % 4]}" stroke="#1E293B" stroke-width="1.2"/>`;
+            }).join('')}
+            <circle cx="42" cy="88" r="7" fill="#E53935"/>
+          </g>
+
+          <!-- Bottom Right: Brick Red Double-Decker Bus -->
+          <g transform="translate(275, 148)">
+            <rect x="6" y="8" width="96" height="52" rx="6" fill="#E53935" stroke="#991B1B" stroke-width="2.5"/>
+            <rect x="6" y="32" width="96" height="5" fill="#FFFFFF"/>
+            <!-- Upper Windows -->
+            <rect x="14" y="14" width="16" height="13" rx="2" fill="#BAE6FD"/>
+            <rect x="35" y="14" width="16" height="13" rx="2" fill="#BAE6FD"/>
+            <rect x="56" y="14" width="16" height="13" rx="2" fill="#BAE6FD"/>
+            <rect x="77" y="14" width="16" height="13" rx="2" fill="#BAE6FD"/>
+            <!-- Lower Windows -->
+            <rect x="14" y="41" width="18" height="12" rx="2" fill="#BAE6FD"/>
+            <rect x="38" y="41" width="18" height="12" rx="2" fill="#BAE6FD"/>
+            <rect x="62" y="41" width="18" height="12" rx="2" fill="#BAE6FD"/>
+            <!-- Wheels -->
+            <circle cx="26" cy="62" r="9" fill="#1E293B" stroke="#94A3B8" stroke-width="2"/>
+            <circle cx="80" cy="62" r="9" fill="#1E293B" stroke="#94A3B8" stroke-width="2"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // 4. HUD & NAVIGATION
+    // ==========================================
+    function updateHUD() {
+      const pct = Math.min(100, Math.round((state.completedStages.size / (STAGES.length - 1)) * 100));
+      document.getElementById('hud-pct').textContent = `${pct}%`;
+      document.getElementById('hud-bar').style.width = `${pct}%`;
+      document.getElementById('hud-xp').textContent = state.xp;
+      document.getElementById('hud-badges').textContent = state.badges.size;
+
+      const nav = document.getElementById('stage-nav');
+      nav.innerHTML = STAGES.map(s => {
+        const isCurrent = !state.overviewMode && state.currentStage === s.id;
+        const isDone = state.completedStages.has(s.id);
+        return `
+          <button onclick="goToStage(${s.id})"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 border-2 ${
+              isCurrent
+                ? 'bg-blue-600 text-white border-blue-800 shadow-sm'
+                : isDone
+                  ? 'bg-green-100 text-green-800 border-green-400 hover:bg-green-200'
+                  : 'bg-white text-slate-600 border-slate-300 hover:border-blue-400'
+            }">
+            <span>${isDone ? '✅' : isCurrent ? '🧱' : '▫️'}</span>
+            <span>${s.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      const footer = document.getElementById('stage-footer');
+      if (state.overviewMode) {
+        footer.classList.add('hidden');
+      } else {
+        footer.classList.remove('hidden');
+        document.getElementById('btn-prev').disabled = state.currentStage === 0;
+        document.getElementById('footer-info').textContent = `關卡 ${state.currentStage} / ${STAGES.length - 1} · ${STAGES[state.currentStage].slideRef}`;
+        document.getElementById('next-label').textContent = state.currentStage === STAGES.length - 1 ? '返回封面' : '下一關';
+      }
+    }
+
+    function goToStage(id) {
+      playBrickSFX('snap');
+      state.overviewMode = false;
+      state.currentStage = id;
+      document.getElementById('mode-icon').textContent = '🗂️';
+      document.getElementById('mode-text').textContent = '11頁總覽';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStage() {
+      if (state.currentStage > 0) goToStage(state.currentStage - 1);
+    }
+
+    function nextStage() {
+      if (state.currentStage < STAGES.length - 1) goToStage(state.currentStage + 1);
+      else goToStage(0);
+    }
+
+    function toggleOverview() {
+      playBrickSFX('snap');
+      state.overviewMode = !state.overviewMode;
+      document.getElementById('mode-icon').textContent = state.overviewMode ? '🧱' : '🗂️';
+      document.getElementById('mode-text').textContent = state.overviewMode ? '返回互動闖關' : '11頁總覽';
+      render();
+    }
+
+    // ==========================================
+    // 5. MAIN STAGE RENDERING
+    // ==========================================
+    function render() {
+      updateHUD();
+      const main = document.getElementById('app-main');
+
+      if (state.overviewMode) {
+        main.innerHTML = renderOverview();
+        return;
+      }
+
+      switch (state.currentStage) {
+        case 0: main.innerHTML = renderStage0(); break;
+        case 1: main.innerHTML = renderStage1(); break;
+        case 2: main.innerHTML = renderStage2(); break;
+        case 3: main.innerHTML = renderStage3(); break;
+        case 4: main.innerHTML = renderStage4(); break;
+        case 5: main.innerHTML = renderStage5(); break;
+        case 6: main.innerHTML = renderStage6(); break;
+        case 7: main.innerHTML = renderStage7(); break;
+      }
+    }
+
+    // --- 11-SLIDE OVERVIEW MODE ---
+    function renderOverview() {
+      return `
+        <div class="space-y-6">
+          <div class="brick-panel rounded-3xl p-6 text-center">
+            <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold border border-blue-300">LONDON_CITY_QUEST.PPTX · 11 SLIDES</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-2">11 頁簡報積木總覽 (Slide Overview)</h2>
+            <p class="text-sm text-slate-600 mt-1">點擊任一張投影片積木卡，即可立即傳送至該頁的互動學習關卡！</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${SLIDE_OVERVIEW.map(item => {
+              const done = state.completedStages.has(item.stageId);
+              return `
+                <div onclick="goToStage(${item.stageId})" class="brick-btn brick-panel rounded-2xl p-5 cursor-pointer hover:border-blue-500 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="px-2.5 py-0.5 rounded-lg ${item.color} text-xs font-extrabold">Slide ${item.slide}</span>
+                      <span class="text-xs font-extrabold ${done ? 'text-green-600' : 'text-slate-400'}">${done ? '✅ 已破關' : 'Stage ' + item.stageId}</span>
+                    </div>
+                    <h3 class="font-black text-lg text-slate-800">${item.title}</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${item.desc}</p>
+                  </div>
+                  <div class="mt-4 pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-extrabold text-blue-600">
+                    <span>進入互動積木關卡</span>
+                    <span>➡️</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- STAGE 0: COVER (Slide 1) ---
+    function renderStage0() {
+      return `
+        <div class="brick-panel rounded-[2rem] p-6 sm:p-12 text-center relative overflow-hidden">
+          <!-- Floating Corner LEGO Bricks -->
+          <div class="hidden sm:flex items-center justify-between mb-2 px-4">
+            <span class="px-3 py-1 rounded-md brick-red text-xs font-bold -rotate-6">🧱 BIG BEN</span>
+            <span class="px-3 py-1 rounded-md brick-yellow text-xs font-bold rotate-3">🧱 LONDON EYE</span>
+            <span class="px-3 py-1 rounded-md brick-green text-xs font-bold -rotate-3">🧱 HYDE PARK</span>
+          </div>
+
+          <div class="my-2">
+            ${svgBrickDiaryCover()}
+          </div>
+
+          <h1 class="font-pixel text-2xl sm:text-4xl lg:text-5xl text-blue-600 drop-shadow-[0_3px_0_#FDD835] mt-2">
+            CITY QUEST
+          </h1>
+          <h2 class="text-xl sm:text-3xl font-black text-slate-800 mt-3">
+            MISSION 05 : London diary <span class="text-red-600">(任務 05：倫敦旅遊日記)</span>
+          </h2>
+
+          <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mt-3">
+            打開積木旅遊日記本！跟著 Yuki 一起搭乘倫敦地鐵與紅色雙層巴士，暢遊海德公園、大笨鐘、莎士比亞環球劇場與泰晤士河！
+          </p>
+
+          <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="startMission05()" class="brick-btn brick-green px-8 py-4 rounded-2xl font-black text-lg sm:text-xl flex items-center gap-3">
+              <span>🚀</span>
+              <span>Start 任務開始</span>
+            </button>
+            <button onclick="speakUK('City Quest Mission 5: London diary! Let us start our trip.')" class="brick-btn brick-yellow px-5 py-3.5 rounded-2xl font-extrabold text-sm flex items-center gap-2">
+              <span>🇬🇧🔊</span>
+              <span>聽取英式開場白</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startMission05() {
+      playBrickSFX('win');
+      speakUK('Mission 5 start! What do you do when traveling?');
+      completeStage(0);
+      goToStage(1);
+    }
+
+    // --- STAGE 1: WARM-UP (Slide 2) ---
+    function renderStage1() {
+      const cards = [
+        { id: 'pic', en: 'Take pictures.', zh: '拍照留念', icon: '📷', border: 'border-blue-500', badgeBg: 'brick-blue', desc: '用相機記錄倫敦街頭的美麗風景' },
+        { id: 'food', en: 'Enjoy local food.', zh: '享用當地美食', icon: '🍔', border: 'border-red-500', badgeBg: 'brick-red', desc: '品嚐炸魚薯條與英式三層下午茶' },
+        { id: 'landmark', en: 'Visit landmarks.', zh: '參觀著名地標', icon: '🏛️', border: 'border-green-600', badgeBg: 'brick-green', desc: '造訪大笨鐘、倫敦眼與歷史劇場' }
+      ];
+
+      const chosenCount = state.warmupSelected.size;
+
+      return `
+        <div class="space-y-6">
+          <div class="brick-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-blue-600 uppercase">STAGE 01 · WARM-UP</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-800">What do you do when traveling?</h2>
+              <p class="text-sm text-slate-600 mt-0.5">點擊積木卡片聆聽發音，並依照右下角積木指示選出 <strong>2 項</strong>你旅行時會做的事！</p>
+            </div>
+            <div class="brick-green px-4 py-2 rounded-2xl font-black text-sm flex items-center gap-2">
+              <span>✅ Choose two.</span>
+              <span class="bg-white text-green-800 px-2 py-0.5 rounded-lg text-xs">${chosenCount} / 2</span>
+            </div>
+          </div>
+
+          <!-- 3 Brick Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${cards.map(c => {
+              const selected = state.warmupSelected.has(c.id);
+              return `
+                <div onclick="toggleWarmupCard('${c.id}')"
+                  class="brick-btn brick-panel rounded-3xl p-6 cursor-pointer border-4 ${c.border} text-center flex flex-col items-center justify-between transition ${
+                    selected ? 'ring-4 ring-amber-400 bg-amber-50/70 -translate-y-1' : 'hover:-translate-y-1'
+                  }">
+                  <div class="w-full flex justify-between items-center">
+                    <span class="px-2.5 py-0.5 rounded-md ${c.badgeBg} text-xs font-bold">BRICK CARD</span>
+                    <span class="text-lg">🔊</span>
+                  </div>
+
+                  <div class="my-5 text-7xl drop-shadow-md">${c.icon}</div>
+
+                  <div>
+                    <h3 class="text-2xl font-black text-slate-800">${c.en}</h3>
+                    <div class="text-sm font-bold text-slate-500 mt-0.5">${c.zh}</div>
+                    <p class="text-xs text-slate-500 mt-2">${c.desc}</p>
+                  </div>
+
+                  <!-- Pixel Checkbox -->
+                  <div class="mt-5 w-12 h-12 rounded-xl border-4 border-slate-800 flex items-center justify-center text-2xl font-black ${
+                    selected ? 'bg-green-500 text-white' : 'bg-white text-transparent'
+                  }">
+                    ✓
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${chosenCount === 2 ? `
+            <div class="brick-panel rounded-3xl p-5 bg-green-50 border-green-500 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="font-black text-lg text-green-800">🎉 太棒了！你已選出兩項旅遊活動並解鎖「旅遊達人」徽章！</div>
+                <p class="text-xs sm:text-sm text-green-700">接下來讓我們打開課本 pp.103–104，看看 Yuki 在倫敦做了哪些事！</p>
+              </div>
+              <button onclick="nextStage()" class="brick-btn brick-green px-6 py-3 rounded-2xl font-black text-sm">
+                前往關卡 2：閱讀主旨測驗 ➡️
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function toggleWarmupCard(id) {
+      const phraseMap = {
+        pic: 'Take pictures.',
+        food: 'Enjoy local food.',
+        landmark: 'Visit landmarks.'
+      };
+      playBrickSFX('snap');
+      speakUK(phraseMap[id], true);
+
+      if (state.warmupSelected.has(id)) {
+        state.warmupSelected.delete(id);
+      } else {
+        if (state.warmupSelected.size >= 2) {
+          const first = state.warmupSelected.values().next().value;
+          state.warmupSelected.delete(first);
+        }
+        state.warmupSelected.add(id);
+      }
+
+      if (state.warmupSelected.size === 2) {
+        completeStage(1);
+        unlockBadge('warmup');
+      }
+      render();
+    }
+
+    // --- STAGE 2: READING MAIN IDEA (Slide 3) ---
+    function renderStage2() {
+      const options = [
+        { id: 'A', label: 'A. A day in London', zh: '在倫敦的一天', correct: true },
+        { id: 'B', label: 'B. A day at school', zh: '在學校的一天', correct: false },
+        { id: 'C', label: 'C. A day at home', zh: '在家裡的一天', correct: false }
+      ];
+
+      const isSolved = state.mainIdeaChoice === 'A';
+
+      return `
+        <div class="space-y-5">
+          <div class="brick-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-amber-600 uppercase">STAGE 02 · READING COMPREHENSION</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Read for the main idea (Open pp.103–104.)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">觀察聚光燈下的圖片與日記內容，選出這篇課文的<strong>主旨 (Main Idea)</strong>！</p>
+            </div>
+
+            <button onclick="toggleReadingDrawer()" class="brick-btn brick-blue px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-2">
+              <span>📖</span>
+              <span>${state.showReadingDrawer ? '收起閱讀參考短文' : '閱讀參考短文 (無課本可用)'}</span>
+            </button>
+          </div>
+
+          <!-- Optional Toggleable Reading Passage Hint Drawer -->
+          ${state.showReadingDrawer ? `
+            <div class="brick-panel rounded-3xl p-5 bg-amber-50/95 border-amber-400 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-sm text-amber-900">📖 Yuki's London Diary (pp.103–104 精華短文)</span>
+                <button onclick="speakUK('Today was a wonderful day in London. First, we went to Hyde Park by metro and went bird watching. After that, we went to Big Ben by bus. I heard the wonderful sound of the bell. Around 12:30, we went to Shakespeares Globe and saw a play. Finally, we experienced afternoon tea on a boat on the River Thames.')" class="px-3 py-1 rounded-xl brick-yellow text-xs font-extrabold">
+                  🇬🇧🔊 朗讀整篇日記
+                </button>
+              </div>
+              <p class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium bg-white p-4 rounded-2xl border border-amber-200">
+                "Today was a wonderful day in <strong>London</strong>! <strong>First</strong>, we went to <strong>Hyde Park</strong> by metro and went bird watching. <strong>After that</strong>, we went to <strong>Big Ben</strong> by bus. I heard the wonderful sound of the bell. <strong>Around 12:30</strong>, we went to <strong>Shakespeare's Globe</strong> and saw a play. <strong>Finally</strong>, we experienced afternoon tea on a boat on the <strong>River Thames</strong>."
+              </p>
+            </div>
+          ` : ''}
+
+          <!-- Spotlight Theater Stage -->
+          <div class="rounded-[2rem] p-6 sm:p-10 bg-slate-900 text-white border-4 border-slate-700 shadow-2xl relative overflow-hidden">
+            <!-- Spotlight Cone Gradient -->
+            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(253,224,71,0.28),transparent_65%)]"></div>
+
+            <div class="relative z-10 max-w-3xl mx-auto text-center space-y-6">
+              <!-- Framed London Street Scene Card -->
+              <div class="inline-block p-4 rounded-3xl bg-amber-50 text-slate-900 border-4 border-amber-300 shadow-[0_0_40px_rgba(253,224,71,0.35)]">
+                <div class="flex items-center justify-center gap-4 text-5xl sm:text-6xl py-3 px-6">
+                  <span>🕰️</span>
+                  <span>🚌</span>
+                  <span>🚖</span>
+                  <span>🇬🇧</span>
+                </div>
+                <div class="text-xs font-extrabold text-slate-600">Big Ben · Red Double-Decker Bus · London Black Cab</div>
+              </div>
+
+              <!-- 3 Brick Choices -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                ${options.map(opt => {
+                  const isPicked = state.mainIdeaChoice === opt.id;
+                  let btnStyle = 'bg-slate-800 border-slate-600 text-slate-200 hover:border-amber-300';
+                  if (isPicked && opt.correct) btnStyle = 'brick-yellow ring-4 ring-green-400';
+                  else if (isPicked && !opt.correct) btnStyle = 'brick-red';
+
+                  return `
+                    <button onclick="pickMainIdea('${opt.id}')" class="brick-btn p-5 rounded-2xl border-2 text-center transition ${btnStyle}">
+                      <div class="text-lg sm:text-xl font-black flex items-center justify-center gap-2">
+                        <span>${opt.label}</span>
+                        ${isPicked && opt.correct ? '<span class="text-green-600 text-2xl">✅</span>' : ''}
+                      </div>
+                      <div class="text-xs mt-1 opacity-80">${opt.zh}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${isSolved ? `
+                <div class="p-4 rounded-2xl bg-green-900/80 border-2 border-green-400 text-green-100">
+                  <div class="font-black text-lg text-amber-300">✅ 答對了！A. A day in London (在倫敦的一天)</div>
+                  <p class="text-xs sm:text-sm mt-1">讓我們跟著時間順序積木，一站一站探索 Yuki 的倫敦日記吧！</p>
+                  <button onclick="nextStage()" class="mt-3 brick-btn brick-green px-6 py-2.5 rounded-xl font-black text-sm">
+                    前往關卡 3：倫敦四站日記探險 ➡️
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleReadingDrawer() {
+      playBrickSFX('snap');
+      state.showReadingDrawer = !state.showReadingDrawer;
+      render();
+    }
+
+    function pickMainIdea(id) {
+      state.mainIdeaChoice = id;
+      if (id === 'A') {
+        playBrickSFX('win');
+        speakUK('Correct! A day in London!');
+        completeStage(2);
+        unlockBadge('reader');
+      } else {
+        playBrickSFX('error');
+        speakUK('Not quite! Look at Big Ben and the red bus.');
+        showToast('💡', '再看一次聚光燈照片！', '照片裡有大笨鐘和倫敦紅色雙層巴士喔！');
+      }
+      render();
+    }
+
+    // --- STAGE 3: LONDON DIARY 4 STOPS (Slides 4, 5, 6, 7) ---
+    function renderStage3() {
+      const stop = DIARY_STOPS[state.activeStopIndex];
+      const coin1Flipped = state.flippedCoins.has(`${stop.id}_1`);
+      const coin2Flipped = state.flippedCoins.has(`${stop.id}_2`);
+      const totalFlipped = state.flippedCoins.size;
+
+      return `
+        <div class="space-y-5">
+          <!-- Header & 4 Sequence Tabs -->
+          <div class="brick-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-red-600 uppercase">STAGE 03 · SLIDES 4–7 DIARY LOG</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-800">London Diary Journey (倫敦四站日記)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">切換時間順序積木，點擊金幣 <span class="text-amber-600 font-bold">?</span> 翻開問答解答！（已解鎖 ${totalFlipped} / 8 枚問答金幣）</p>
+            </div>
+
+            <!-- 4 Sequence Brick Tabs -->
+            <div class="flex flex-wrap gap-2">
+              ${DIARY_STOPS.map((s, idx) => {
+                const doneBoth = state.flippedCoins.has(`${s.id}_1`) && state.flippedCoins.has(`${s.id}_2`);
+                const isActive = state.activeStopIndex === idx;
+                return `
+                  <button onclick="selectDiaryStop(${idx})" class="brick-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black transition ${
+                    isActive ? `${s.seqColor} ring-2 ring-slate-900` : 'bg-slate-100 text-slate-700 border-2 border-slate-300'
+                  }">
+                    ${doneBoth ? '✅ ' : ''}${s.seq} (${s.place})
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Active Stop Main Brick Board -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: Brick Sequence Arrow & Voxel Landmark Card -->
+            <div class="lg:col-span-5 brick-panel rounded-3xl p-6 text-center space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">${stop.slide}</span>
+                <button onclick="speakUK('${stop.summary}')" class="px-3 py-1 rounded-xl brick-yellow text-xs font-extrabold">
+                  🇬🇧🔊 朗讀本站日記
+                </button>
+              </div>
+
+              <!-- Brick Sequence Arrow Badge -->
+              <div class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl ${stop.seqColor} font-black text-xl sm:text-2xl shadow-md">
+                <span>🧱 ${stop.seq}</span>
+                <span>➡️</span>
+              </div>
+
+              <!-- Landmark Visual Frame -->
+              <div class="p-6 rounded-3xl bg-slate-50 border-4 border-dashed border-slate-300">
+                <div class="text-6xl sm:text-7xl mb-3">${stop.icon}</div>
+                <h3 class="text-2xl sm:text-3xl font-black text-slate-800">${stop.place}</h3>
+                <div class="text-sm font-bold text-slate-500 mt-1">${stop.zh}</div>
+              </div>
+            </div>
+
+            <!-- Right: Two Interactive ? Gold Coins / Speech Bubbles -->
+            <div class="lg:col-span-7 space-y-4">
+              <!-- Question 1 Coin Card -->
+              <div onclick="flipDiaryCoin('${stop.id}_1', '${stop.q1} ${stop.a1}')"
+                class="brick-btn brick-panel rounded-3xl p-5 sm:p-6 cursor-pointer border-4 ${
+                  coin1Flipped ? 'border-green-500 bg-green-50/70' : 'border-amber-400 hover:border-amber-500'
+                }">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-amber-700 flex items-center justify-center font-pixel text-xl text-amber-950 shadow-md shrink-0 ${coin1Flipped ? '' : 'coin-bob'}">
+                    ${coin1Flipped ? '★' : '?'}
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-xs font-extrabold text-amber-700 uppercase">QUESTION COIN 1 · 點擊翻轉金幣看答案</div>
+                    <div class="text-lg sm:text-xl font-black text-slate-800 mt-0.5">${stop.q1}</div>
+                    ${coin1Flipped ? `
+                      <div class="mt-3 p-3 rounded-xl bg-white border-2 border-green-400">
+                        <div class="font-black text-base sm:text-lg text-green-700">💡 ${stop.a1}</div>
+                        <div class="text-xs text-slate-500">${stop.a1Zh}</div>
+                      </div>
+                    ` : `
+                      <div class="mt-2 text-xs font-bold text-blue-600">👆 點擊此金幣揭曉答案與英式發音</div>
+                    `}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Question 2 Coin Card -->
+              <div onclick="flipDiaryCoin('${stop.id}_2', '${stop.q2} ${stop.a2}')"
+                class="brick-btn brick-panel rounded-3xl p-5 sm:p-6 cursor-pointer border-4 ${
+                  coin2Flipped ? 'border-green-500 bg-green-50/70' : 'border-blue-400 hover:border-blue-500'
+                }">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-amber-700 flex items-center justify-center font-pixel text-xl text-amber-950 shadow-md shrink-0 ${coin2Flipped ? '' : 'coin-bob'}">
+                    ${coin2Flipped ? '★' : '?'}
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-xs font-extrabold text-blue-700 uppercase">QUESTION COIN 2 · 點擊翻轉金幣看答案</div>
+                    <div class="text-lg sm:text-xl font-black text-slate-800 mt-0.5">${stop.q2}</div>
+                    ${coin2Flipped ? `
+                      <div class="mt-3 p-3 rounded-xl bg-white border-2 border-green-400">
+                        <div class="font-black text-base sm:text-lg text-green-700">💡 ${stop.a2}</div>
+                        <div class="text-xs text-slate-500">${stop.a2Zh}</div>
+                      </div>
+                    ` : `
+                      <div class="mt-2 text-xs font-bold text-blue-600">👆 點擊此金幣揭曉答案與英式發音</div>
+                    `}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Next Stop or Next Stage -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                ${state.activeStopIndex < DIARY_STOPS.length - 1 ? `
+                  <button onclick="selectDiaryStop(${state.activeStopIndex + 1})" class="brick-btn brick-blue px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm">
+                    前往下一站：${DIARY_STOPS[state.activeStopIndex + 1].seq} (${DIARY_STOPS[state.activeStopIndex + 1].place}) ➡️
+                  </button>
+                ` : `
+                  <button onclick="nextStage()" class="brick-btn brick-green px-6 py-3 rounded-xl font-black text-sm">
+                    🎉 完成四站日記！前往關卡 4：行程排排看 ➡️
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectDiaryStop(idx) {
+      playBrickSFX('snap');
+      state.activeStopIndex = idx;
+      render();
+    }
+
+    function flipDiaryCoin(coinKey, spokenText) {
+      playBrickSFX('coin');
+      speakUK(spokenText, true);
+      if (!state.flippedCoins.has(coinKey)) {
+        state.flippedCoins.add(coinKey);
+        addXP(10);
+      }
+      if (state.flippedCoins.size === 8) {
+        completeStage(3);
+        unlockBadge('explorer');
+      }
+      render();
+    }
+
+    // --- STAGE 4: PUT THE TRIP IN ORDER (Slide 8) ---
+    function renderStage4() {
+      const bricks = [
+        { id: 'A', label: 'A. Big Ben', zh: '大笨鐘', icon: '🕰️', style: 'brick-red' },
+        { id: 'B', label: 'B. River Thames', zh: '泰晤士河', icon: '🚢', style: 'brick-blue' },
+        { id: 'C', label: 'C. Hyde Park', zh: '海德公園', icon: '🌳', style: 'brick-green' },
+        { id: 'D', label: "D. Shakespeare's Globe", zh: '莎士比亞環球劇場', icon: '🎭', style: 'brick-yellow' }
+      ];
+
+      const seqLabels = ['1st (First)', '2nd (After that)', '3rd (Around 12:30)', '4th (Finally)'];
+      const correctOrder = ['C', 'A', 'D', 'B'];
+      const isAllCorrect =
+        state.sequenceSlots.length === 4 &&
+        state.sequenceSlots.every((val, i) => val === correctOrder[i]);
+
+      return `
+        <div class="space-y-6">
+          <div class="brick-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-green-700 uppercase">STAGE 04 · SEQUENCING PUZZLE</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Put the trip in order (將倫敦行程依序排入軌道)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">依時間先後點擊下方 4 塊彩色積木，嵌入上方的灰色積木軌道中！（點擊軌道內積木可退回）</p>
+            </div>
+            <button onclick="resetSequence()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs border-2 border-slate-300">
+              🔄 清空軌道重排
+            </button>
+          </div>
+
+          <!-- 4-Slot Grey Brick Track -->
+          <div class="rounded-3xl p-5 sm:p-7 bg-slate-300/90 border-4 border-slate-400 shadow-inner">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${[0, 1, 2, 3].map(slotIdx => {
+                const placedId = state.sequenceSlots[slotIdx];
+                const b = bricks.find(x => x.id === placedId);
+                const slotRight = placedId && placedId === correctOrder[slotIdx];
+                return `
+                  <div onclick="removeSlotBrick(${slotIdx})"
+                    class="rounded-2xl p-4 min-h-[145px] flex flex-col items-center justify-center text-center transition border-4 ${
+                      b
+                        ? `${b.style} cursor-pointer ${state.sequenceChecked ? (slotRight ? 'ring-4 ring-emerald-300' : 'ring-4 ring-rose-500') : ''}`
+                        : 'bg-slate-200/90 border-dashed border-slate-500 text-slate-500'
+                    }">
+                    <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full ${b ? 'bg-black/20' : 'bg-slate-300'} mb-2">
+                      ${seqLabels[slotIdx]}
+                    </span>
+                    ${b ? `
+                      <div class="text-4xl mb-1">${b.icon}</div>
+                      <div class="font-black text-base sm:text-lg">${b.label}</div>
+                      <div class="text-xs opacity-90">${b.zh}</div>
+                      ${state.sequenceChecked ? `<div class="mt-1 text-xs font-black">${slotRight ? '✅ 正確順序' : '❌ 順序不對'}</div>` : ''}
+                    ` : `
+                      <div class="font-bold text-sm">空積木槽位 #${slotIdx + 1}</div>
+                      <div class="text-xs mt-1">請從下方選擇積木放入</div>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 4 Available Colored Building Bricks -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            ${bricks.map(b => {
+              const alreadyPlaced = state.sequenceSlots.includes(b.id);
+              return `
+                <button onclick="placeSequenceBrick('${b.id}')" ${alreadyPlaced ? 'disabled' : ''}
+                  class="brick-btn p-5 rounded-2xl ${b.style} text-center flex flex-col items-center justify-center disabled:opacity-35 disabled:pointer-events-none">
+                  <div class="studs-row">
+                    <span class="stud-nub"></span><span class="stud-nub"></span><span class="stud-nub"></span>
+                  </div>
+                  <div class="text-4xl my-1">${b.icon}</div>
+                  <div class="font-black text-base sm:text-lg">${b.label}</div>
+                  <div class="text-xs opacity-90">${b.zh}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Check Order Button -->
+          <div class="text-center">
+            <button onclick="checkSequenceOrder()" class="brick-btn brick-blue px-8 py-3.5 rounded-2xl font-black text-base">
+              🔍 檢查行程順序 (Check Order)
+            </button>
+          </div>
+
+          ${isAllCorrect ? `
+            <div class="brick-panel rounded-3xl p-5 bg-green-50 border-green-500 text-center">
+              <div class="font-black text-xl text-green-800">🎉 完美拼裝！C (Hyde Park) → A (Big Ben) → D (Shakespeare's Globe) → B (River Thames)</div>
+              <button onclick="nextStage()" class="mt-3 brick-btn brick-green px-6 py-2.5 rounded-xl font-black text-sm">
+                前往關卡 5：Word detective 單字偵探 ➡️
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function placeSequenceBrick(id) {
+      if (state.sequenceSlots.includes(id) || state.sequenceSlots.length >= 4) return;
+      playBrickSFX('snap');
+      state.sequenceSlots.push(id);
+      state.sequenceChecked = false;
+      render();
+    }
+
+    function removeSlotBrick(slotIdx) {
+      if (!state.sequenceSlots[slotIdx]) return;
+      playBrickSFX('snap');
+      state.sequenceSlots.splice(slotIdx, 1);
+      state.sequenceChecked = false;
+      render();
+    }
+
+    function resetSequence() {
+      playBrickSFX('snap');
+      state.sequenceSlots = [];
+      state.sequenceChecked = false;
+      render();
+    }
+
+    function checkSequenceOrder() {
+      if (state.sequenceSlots.length < 4) {
+        playBrickSFX('error');
+        showToast('🧱', '軌道還沒排滿喔！', '請把全部 4 塊地標積木都放入軌道再檢查。');
+        return;
+      }
+      state.sequenceChecked = true;
+      const correctOrder = ['C', 'A', 'D', 'B'];
+      const ok = state.sequenceSlots.every((val, i) => val === correctOrder[i]);
+      if (ok) {
+        playBrickSFX('win');
+        speakUK('Awesome! First Hyde Park, after that Big Ben, around 12:30 Shakespeares Globe, and finally River Thames!');
+        completeStage(4);
+        unlockBadge('sequencer');
+      } else {
+        playBrickSFX('error');
+        showToast('🤔', '順序還差一點點！', '提示：First 是海德公園 (C)，Finally 是泰晤士河 (B)！');
+      }
+      render();
+    }
+
+    // --- STAGE 5: WORD DETECTIVE (Slide 9) ---
+    function renderStage5() {
+      const quizBank = [
+        { q: '「美妙的；極好的」英文是哪一個修飾詞？', ans: 'wonderful', opts: ['wonderful', 'around', 'bell'] },
+        { q: '大笨鐘敲響發出的「聲音」英文是？', ans: 'sound', opts: ['play', 'sound', 'hit'] },
+        { q: '「體驗；經歷」英式下午茶的動詞是？', ans: 'experience', opts: ['experience', 'bell', 'around'] }
+      ];
+      const curQ = quizBank[state.vocabQuizIdx % quizBank.length];
+
+      return `
+        <div class="space-y-6">
+          <div class="brick-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-red-600 uppercase">STAGE 05 · VOCABULARY TOOLBOXES</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Word detective (單字偵探)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">打開紅、藍、黃三座積木工具箱，點擊單字積木聆聽英式發音與例句！</p>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-amber-100 border-2 border-amber-400 text-xs font-black">
+              🔍 已聆聽單字：${state.wordsHeard.size} / 7
+            </div>
+          </div>
+
+          <!-- 3 Brick Toolboxes -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            ${WORD_TOOLBOXES.map(box => {
+              const isOpen = state.openToolboxes.has(box.id);
+              return `
+                <div class="brick-panel rounded-3xl overflow-hidden border-4 ${box.panelBorder} flex flex-col">
+                  <!-- Toolbox Lid Header -->
+                  <button onclick="toggleToolbox('${box.id}')" class="p-4 ${box.headerClass} flex items-center justify-between text-left">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-2xl">${box.icon}</span>
+                      <span class="font-black text-lg">${box.category}</span>
+                    </div>
+                    <span class="text-xs font-extrabold bg-black/20 px-2.5 py-1 rounded-lg">
+                      ${isOpen ? '▲ 收合' : '▼ 展開'}
+                    </span>
+                  </button>
+
+                  <!-- Toolbox Interior -->
+                  ${isOpen ? `
+                    <div class="p-4 ${box.bgTint} space-y-3 flex-1">
+                      ${box.words.map(w => {
+                        const heard = state.wordsHeard.has(w.word);
+                        return `
+                          <div onclick="hearDetectiveWord('${w.word}', '${w.speak}. ${w.example}')"
+                            class="brick-btn p-4 rounded-2xl bg-white border-2 ${heard ? 'border-green-500' : 'border-slate-200 hover:border-blue-400'} cursor-pointer">
+                            <div class="flex items-center justify-between">
+                              <span class="font-black text-xl text-slate-800">${w.word}</span>
+                              <span class="text-sm">${heard ? '✅ 🔊' : '🔊'}</span>
+                            </div>
+                            <div class="text-xs font-bold text-blue-700 mt-0.5">${w.pos} · ${w.zh}</div>
+                            <p class="text-xs text-slate-600 mt-1.5 italic">"${w.example}"</p>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Quick Detective Mini-Challenge -->
+          <div class="brick-panel rounded-3xl p-5 sm:p-6 bg-slate-900 text-white border-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-lg brick-yellow text-xs font-black">🕵️ 單字偵探快問快答 (${state.vocabQuizScore} / 3 題)</span>
+              ${state.vocabQuizFeedback ? `<span class="text-xs font-bold text-emerald-300">${state.vocabQuizFeedback}</span>` : ''}
+            </div>
+            <div class="text-base sm:text-lg font-bold mb-3">${curQ.q}</div>
+            <div class="flex flex-wrap gap-3">
+              ${curQ.opts.map(opt => `
+                <button onclick="answerVocabQuiz('${opt}', '${curQ.ans}')" class="brick-btn px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-blue-600 border-2 border-slate-600 font-black text-sm">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleToolbox(id) {
+      playBrickSFX('snap');
+      if (state.openToolboxes.has(id)) state.openToolboxes.delete(id);
+      else state.openToolboxes.add(id);
+      render();
+    }
+
+    function hearDetectiveWord(key, spoken) {
+      playBrickSFX('snap');
+      speakUK(spoken, true);
+      if (!state.wordsHeard.has(key)) {
+        state.wordsHeard.add(key);
+        addXP(5);
+      }
+      if (state.wordsHeard.size === 7 && state.vocabQuizScore >= 2) {
+        completeStage(5);
+        unlockBadge('detective');
+      }
+      render();
+    }
+
+    function answerVocabQuiz(chosen, ans) {
+      if (chosen === ans) {
+        playBrickSFX('win');
+        speakUK(`Correct! ${ans}!`, false);
+        state.vocabQuizScore += 1;
+        state.vocabQuizFeedback = `✅ 答對了！就是 "${ans}"！`;
+        addXP(10);
+        if (state.vocabQuizScore >= 2) {
+          completeStage(5);
+          unlockBadge('detective');
+        }
+        setTimeout(() => {
+          state.vocabQuizIdx += 1;
+          state.vocabQuizFeedback = null;
+          render();
+        }, 900);
+      } else {
+        playBrickSFX('error');
+        state.vocabQuizFeedback = '❌ 再看一眼上方工具箱提示喔！';
+      }
+      render();
+    }
+
+    // --- STAGE 6: PLAN YOUR OWN TRIP (Slide 10) ---
+    function renderStage6() {
+      const presets = {
+        place: ['London', 'Taipei', 'Tokyo', 'Paris'],
+        first: ['visit Hyde Park and go bird watching', 'take pictures at the museum', 'go biking in the park'],
+        then: ['take a red bus to Big Ben', 'enjoy local food at the market', 'visit famous landmarks'],
+        finally: ['enjoy afternoon tea on a boat', 'buy souvenirs for my family', 'watch the sunset by the river']
+      };
+
+      const fullStory = `I want to visit ${state.tripPlan.place}. First, I want to ${state.tripPlan.first}. Then, I want to ${state.tripPlan.then}. Finally, I want to ${state.tripPlan.finally}.`;
+
+      return `
+        <div class="space-y-6">
+          <div class="brick-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold text-blue-600 uppercase">STAGE 06 · CREATIVE WRITING & SPEAKING</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Plan your own trip (積木造句工坊)</h2>
+              <p class="text-sm text-slate-600 mt-0.5">點擊推薦積木詞彙或自行輸入英文，拼出屬於你的旅遊日記並大聲朗讀！</p>
+            </div>
+            <button onclick="readMyDiaryAloud()" class="brick-btn brick-green px-5 py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-2">
+              <span>🇬🇧🔊</span>
+              <span>朗讀我的旅遊日記</span>
+            </button>
+          </div>
+
+          <!-- 4 Interlocking Brick Puzzle Rows (Matching Slide 10) -->
+          <div class="space-y-4">
+            <!-- Row 1: Blue Brick -->
+            <div class="p-4 sm:p-5 rounded-2xl brick-blue space-y-2">
+              <div class="flex flex-wrap items-center gap-2 text-lg sm:text-xl font-black">
+                <span>I want to visit</span>
+                <input type="text" value="${state.tripPlan.place}" oninput="updateTripInput('place', this.value)"
+                  class="px-3 py-1.5 rounded-xl bg-white text-slate-900 font-extrabold text-base border-2 border-blue-900 w-44 sm:w-56 focus:outline-none" />
+                <span>.</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${presets.place.map(p => `
+                  <button onclick="setTripPreset('place', '${p}')" class="px-2.5 py-1 rounded-lg bg-blue-900/50 hover:bg-blue-900 text-xs font-bold">
+                    + ${p}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Row 2: Red [First] + Blue Brick -->
+            <div class="flex flex-col sm:flex-row items-stretch gap-2">
+              <div class="px-6 py-4 rounded-2xl brick-red font-black text-xl flex items-center justify-center shrink-0">
+                First
+              </div>
+              <div class="flex-1 p-4 rounded-2xl brick-blue space-y-2">
+                <div class="flex flex-wrap items-center gap-2 text-base sm:text-lg font-black">
+                  <span>, I want to</span>
+                  <input type="text" value="${state.tripPlan.first}" oninput="updateTripInput('first', this.value)"
+                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white text-slate-900 font-bold text-sm sm:text-base border-2 border-blue-900 focus:outline-none" />
+                  <span>.</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${presets.first.map(opt => `
+                    <button onclick="setTripPreset('first', &quot;${opt}&quot;)" class="px-2.5 py-1 rounded-lg bg-blue-900/50 hover:bg-blue-900 text-xs font-bold">
+                      + ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: Yellow [Then] + Blue Brick -->
+            <div class="flex flex-col sm:flex-row items-stretch gap-2">
+              <div class="px-6 py-4 rounded-2xl brick-yellow font-black text-xl flex items-center justify-center shrink-0">
+                Then
+              </div>
+              <div class="flex-1 p-4 rounded-2xl brick-blue space-y-2">
+                <div class="flex flex-wrap items-center gap-2 text-base sm:text-lg font-black">
+                  <span>, I want to</span>
+                  <input type="text" value="${state.tripPlan.then}" oninput="updateTripInput('then', this.value)"
+                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white text-slate-900 font-bold text-sm sm:text-base border-2 border-blue-900 focus:outline-none" />
+                  <span>.</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${presets.then.map(opt => `
+                    <button onclick="setTripPreset('then', &quot;${opt}&quot;)" class="px-2.5 py-1 rounded-lg bg-blue-900/50 hover:bg-blue-900 text-xs font-bold">
+                      + ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 4: Green [Finally] + Blue Brick -->
+            <div class="flex flex-col sm:flex-row items-stretch gap-2">
+              <div class="px-6 py-4 rounded-2xl brick-green font-black text-xl flex items-center justify-center shrink-0">
+                Finally
+              </div>
+              <div class="flex-1 p-4 rounded-2xl brick-blue space-y-2">
+                <div class="flex flex-wrap items-center gap-2 text-base sm:text-lg font-black">
+                  <span>, I want to</span>
+                  <input type="text" value="${state.tripPlan.finally}" oninput="updateTripInput('finally', this.value)"
+                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white text-slate-900 font-bold text-sm sm:text-base border-2 border-blue-900 focus:outline-none" />
+                  <span>.</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${presets.finally.map(opt => `
+                    <button onclick="setTripPreset('finally', &quot;${opt}&quot;)" class="px-2.5 py-1 rounded-lg bg-blue-900/50 hover:bg-blue-900 text-xs font-bold">
+                      + ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generate Diary Card Action & Preview -->
+          <div class="text-center">
+            <button onclick="generateDiaryCard()" class="brick-btn brick-yellow px-7 py-3.5 rounded-2xl font-black text-base">
+              📔 生成我的積木旅遊日記卡片 (Generate Diary Card)
+            </button>
+          </div>
+
+          ${state.diaryCardGenerated ? `
+            <div class="brick-panel rounded-3xl p-6 sm:p-8 bg-amber-50 border-4 border-amber-400 max-w-3xl mx-auto shadow-xl">
+              <div class="flex items-center justify-between border-b-2 border-amber-200 pb-3 mb-4">
+                <span class="font-pixel text-xs text-blue-700">MY TRAVEL DIARY · ${state.tripPlan.place.toUpperCase()}</span>
+                <button onclick="readMyDiaryAloud()" class="px-3 py-1 rounded-lg brick-blue text-xs font-bold">🔊 播放日記</button>
+              </div>
+              <p class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                ${fullStory}
+              </p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function updateTripInput(field, val) {
+      state.tripPlan[field] = val;
+    }
+
+    function setTripPreset(field, val) {
+      playBrickSFX('snap');
+      state.tripPlan[field] = val;
+      speakUK(val, false);
+      render();
+    }
+
+    function readMyDiaryAloud() {
+      const fullStory = `I want to visit ${state.tripPlan.place}. First, I want to ${state.tripPlan.first}. Then, I want to ${state.tripPlan.then}. Finally, I want to ${state.tripPlan.finally}.`;
+      playBrickSFX('coin');
+      speakUK(fullStory, true);
+      completeStage(6);
+    }
+
+    function generateDiaryCard() {
+      playBrickSFX('win');
+      state.diaryCardGenerated = true;
+      completeStage(6);
+      readMyDiaryAloud();
+      render();
+    }
+
+    // --- STAGE 7: EXIT TICKET (Slide 11) ---
+    function renderStage7() {
+      const questions = [
+        {
+          key: 'q1',
+          num: '1.',
+          q: 'Where did they go bird watching?',
+          correct: 'Hyde Park',
+          opts: ['Hyde Park', 'Big Ben', 'River Thames']
+        },
+        {
+          key: 'q2',
+          num: '2.',
+          q: 'How did they go to Big Ben?',
+          correct: 'By bus',
+          opts: ['By metro', 'By bus', 'By boat']
+        },
+        {
+          key: 'q3',
+          num: '3.',
+          q: 'What did they do finally?',
+          correct: 'They experienced afternoon tea.',
+          opts: ['They went bird watching.', 'They saw a play.', 'They experienced afternoon tea.']
+        }
+      ];
+
+      const allPassed =
+        state.exitStamped &&
+        state.exitAnswers.q1 === questions[0].correct &&
+        state.exitAnswers.q2 === questions[1].correct &&
+        state.exitAnswers.q3 === questions[2].correct;
+
+      return `
+        <div class="space-y-6">
+          <!-- Colorful Brick-Framed Exit Ticket (Matching Slide 11) -->
+          <div class="max-w-4xl mx-auto rounded-[2rem] p-3 sm:p-5 bg-gradient-to-r from-red-500 via-amber-400 via-green-500 to-blue-600 shadow-2xl">
+            <div class="bg-[#FAF8F1] rounded-[1.6rem] p-6 sm:p-10">
+              <div class="text-center mb-7">
+                <span class="px-3.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold border border-blue-300">
+                  STAGE 07 · FINAL CHECKPOINT
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-black text-blue-700 drop-shadow-[0_2px_0_#FDD835] mt-2">
+                  Exit ticket
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">完成以下 3 道倫敦日記通關題，即可在右側白色積木圓章蓋上金牌星章！</p>
+              </div>
+
+              <!-- 3 Ticket Strips with Circular Stamp Slots -->
+              <div class="space-y-4">
+                ${questions.map(item => {
+                  const chosen = state.exitAnswers[item.key];
+                  const isRight = chosen === item.correct;
+                  return `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-white border-2 ${
+                      state.exitStamped ? (isRight ? 'border-green-500' : 'border-red-500') : 'border-slate-300'
+                    } shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                      <div class="flex-1 space-y-2.5">
+                        <div class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+                          <span class="text-blue-600">${item.num}</span>
+                          <span>${item.q}</span>
+                          <button onclick="speakUK('${item.q}')" class="text-sm text-blue-500">🔊</button>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                          ${item.opts.map(opt => `
+                            <button onclick="selectExitChoice('${item.key}', &quot;${opt}&quot;)"
+                              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${
+                                chosen === opt
+                                  ? 'brick-blue'
+                                  : 'bg-slate-100 text-slate-700 border-slate-300 hover:border-blue-400'
+                              }">
+                              ${opt}
+                            </button>
+                          `).join('')}
+                        </div>
+                      </div>
+
+                      <!-- Right Circular White Brick Stamp Slot -->
+                      <div class="w-16 h-16 rounded-full border-4 border-dashed ${
+                        state.exitStamped && isRight
+                          ? 'bg-amber-300 border-amber-600 text-amber-900 scale-110'
+                          : 'bg-slate-50 border-slate-300 text-slate-300'
+                      } flex items-center justify-center text-3xl font-black transition-all shrink-0 self-end md:self-center">
+                        ${state.exitStamped && isRight ? '⭐' : '○'}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-7 text-center">
+                <button onclick="stampExitTicket()" class="brick-btn brick-green px-8 py-4 rounded-2xl font-black text-lg">
+                  🎟️ 蓋上通關印章 (Stamp Exit Ticket)
+                </button>
+              </div>
+
+              <!-- Master Certificate & Badge Showcase -->
+              ${allPassed ? `
+                <div class="mt-8 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-white border-4 border-amber-400 text-center shadow-xl">
+                  <div class="text-5xl mb-2">🏆🧱🇬🇧</div>
+                  <div class="text-xs font-extrabold text-amber-800 uppercase tracking-widest">MISSION 05 ACCOMPLISHED</div>
+                  <h3 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">
+                    London Diary Master · 倫敦旅遊日記大師
+                  </h3>
+                  <p class="text-sm text-slate-600 mt-2 max-w-lg mx-auto">
+                    恭喜你完成 <strong>CITY QUEST: MISSION 05</strong> 全部關卡！你已經學會用時間順序詞（First, After that, Around 12:30, Finally）分享精彩的英文旅遊日記！
+                  </p>
+
+                  <div class="mt-4 inline-flex items-center gap-4 px-5 py-2 rounded-2xl bg-amber-300/50 border-2 border-amber-400 font-black text-slate-900">
+                    <span>總積木分：${state.xp} 分</span>
+                    <span>|</span>
+                    <span>徽章：${state.badges.size} / 6 枚</span>
+                  </div>
+
+                  <!-- Badge Wall -->
+                  <div class="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-left">
+                    ${BADGES.map(b => {
+                      const owned = state.badges.has(b.id);
+                      return `
+                        <div class="p-3 rounded-2xl border-2 ${owned ? 'bg-white border-amber-400' : 'bg-slate-100 border-slate-200 opacity-50'}">
+                          <div class="text-xl">${owned ? b.icon : '🔒'}</div>
+                          <div class="text-xs font-black text-slate-800 mt-1">${b.name}</div>
+                          <div class="text-[11px] text-slate-500">${b.desc}</div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectExitChoice(key, val) {
+      playBrickSFX('snap');
+      state.exitAnswers[key] = val;
+      state.exitStamped = false;
+      speakUK(val, false);
+      render();
+    }
+
+    function stampExitTicket() {
+      const { q1, q2, q3 } = state.exitAnswers;
+      if (!q1 || !q2 || !q3) {
+        playBrickSFX('error');
+        showToast('🎟️', '還有題目未選擇！', '請先完成第 1、2、3 題的選項再蓋章喔。');
+        return;
+      }
+      state.exitStamped = true;
+      const ok =
+        q1 === 'Hyde Park' &&
+        q2 === 'By bus' &&
+        q3 === 'They experienced afternoon tea.';
+
+      if (ok) {
+        playBrickSFX('win');
+        completeStage(7);
+        unlockBadge('master');
+        speakUK('Congratulations! Mission 5 complete! You are a London Diary Master!');
+        launchBrickConfetti();
+      } else {
+        playBrickSFX('error');
+        showToast('💡', '差一點就全對囉！', '請修正紅色外框的題目並重新蓋章！');
+      }
+      render();
+    }
+
+    // ==========================================
+    // 6. LEGO BRICK CONFETTI CELEBRATION
+    // ==========================================
+    function launchBrickConfetti() {
+      const brickColors = ['#E53935', '#1E88E5', '#FDD835', '#43A047', '#FB8C00'];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'brick-confetti';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.width = `${10 + Math.random() * 10}px`;
+        piece.style.height = `${8 + Math.random() * 8}px`;
+        piece.style.backgroundColor = brickColors[Math.floor(Math.random() * brickColors.length)];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.5}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4600);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+      render();
+    });
+  </script>
+</body>
+</html>
