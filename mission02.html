@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITY QUEST: MISSION 02 · Time Travel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-vt: 'VT323', monospace;
+      --font-zh: 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0e17;
+      color: #f8fafc;
+      font-family: var(--font-zh);
+      overflow-x: hidden;
+    }
+
+    .font-pixel { font-family: var(--font-pixel); }
+    .font-vt { font-family: var(--font-vt); }
+
+    /* Retro Pixel Borders & Neon Glows */
+    .pixel-panel {
+      background: rgba(15, 23, 42, 0.9);
+      border: 4px solid #334155;
+      box-shadow:
+        inset -3px -3px 0px rgba(0, 0, 0, 0.5),
+        inset 3px 3px 0px rgba(255, 255, 255, 0.12),
+        0 6px 0 rgba(0, 0, 0, 0.6);
+      border-radius: 6px;
+    }
+
+    .neon-green {
+      border-color: #22c55e;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.45), inset 0 0 10px rgba(34, 197, 94, 0.25);
+    }
+
+    .neon-purple {
+      border-color: #a855f7;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.5), inset 0 0 10px rgba(168, 85, 247, 0.25);
+    }
+
+    .neon-gold {
+      border-color: #facc15;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.5), inset 0 0 10px rgba(250, 204, 21, 0.25);
+    }
+
+    .neon-cyan {
+      border-color: #22d3ee;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.45), inset 0 0 10px rgba(34, 211, 238, 0.2);
+    }
+
+    .pixel-btn {
+      cursor: pointer;
+      border: 3px solid #0f172a;
+      box-shadow:
+        inset -3px -3px 0px rgba(0, 0, 0, 0.35),
+        inset 3px 3px 0px rgba(255, 255, 255, 0.3),
+        0 4px 0 #090d16;
+      border-radius: 4px;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: inset 2px 2px 0px rgba(0, 0, 0, 0.4), 0 1px 0 #090d16;
+    }
+
+    .title-gold {
+      color: #fde047;
+      text-shadow:
+        0 3px 0 #ca8a04,
+        0 6px 0 #854d0e,
+        0 9px 0 #090d16,
+        2px 0 0 #090d16,
+        -2px 0 0 #090d16,
+        0 -2px 0 #090d16;
+    }
+
+    .title-cyan {
+      color: #22d3ee;
+      text-shadow:
+        0 2px 0 #0284c7,
+        0 4px 0 #0f172a,
+        2px 0 0 #0f172a,
+        -2px 0 0 #0f172a;
+    }
+
+    /* Custom Animations */
+    @keyframes portalSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.05); }
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    @keyframes laserBeam {
+      0% { transform: scaleX(0); opacity: 1; }
+      60% { transform: scaleX(1); opacity: 1; }
+      100% { transform: scaleX(1); opacity: 0; }
+    }
+
+    @keyframes coinFall {
+      0% { transform: translateY(-40px) rotateY(0deg); opacity: 1; }
+      100% { transform: translateY(460px) rotateY(720deg); opacity: 0.85; }
+    }
+
+    .animate-portal { animation: portalSpin 10s linear infinite; }
+    .animate-float { animation: floatY 2.4s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulseGlow 1.6s ease-in-out infinite; }
+    .animate-shake { animation: shakeError 0.4s ease-in-out; }
+    .animate-laser { transform-origin: left center; animation: laserBeam 0.45s ease-out forwards; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0e17; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#080b12]">
+
+  <!-- TOP RPG HUD BAR -->
+  <header class="w-full bg-slate-900/95 border-b-4 border-slate-700 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-50">
+    <!-- HP & Level -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="bg-slate-950 border-2 border-slate-600 rounded px-2.5 py-1 flex items-center gap-2">
+        <span class="text-rose-500 text-sm">❤️</span>
+        <div class="w-20 sm:w-28 h-3.5 bg-slate-800 border border-slate-600 rounded-sm overflow-hidden">
+          <div id="hudHpBar" class="h-full bg-gradient-to-r from-rose-600 to-emerald-400 transition-all duration-300" style="width: 100%;"></div>
+        </div>
+        <span id="hudHpText" class="font-pixel text-[9px] sm:text-[10px] text-emerald-300">HP:100</span>
+      </div>
+
+      <div class="bg-amber-500/20 border-2 border-amber-400 rounded px-2.5 py-1 font-pixel text-[9px] sm:text-[10px] text-amber-300">
+        ⬆️ LV.2
+      </div>
+
+      <div class="bg-cyan-500/20 border-2 border-cyan-400 rounded px-2.5 py-1 font-pixel text-[9px] sm:text-[10px] text-cyan-300">
+        ⭐ <span id="hudXpText">0</span> XP
+      </div>
+    </div>
+
+    <!-- Slide Selector & Audio Controls -->
+    <div class="flex items-center gap-2">
+      <select id="slideSelect" aria-label="切換關卡頁面" class="bg-slate-800 text-amber-300 border-2 border-slate-600 rounded px-2 py-1 text-xs font-bold cursor-pointer focus:outline-none focus:border-amber-400">
+        <!-- Populated by JS -->
+      </select>
+
+      <button id="toggleSfxBtn" class="pixel-btn bg-indigo-600 text-white text-xs px-2.5 py-1 font-bold" title="切換 8-bit 音效">
+        🎵 <span class="hidden md:inline">音效:開</span>
+      </button>
+      <button id="toggleTtsBtn" class="pixel-btn bg-emerald-600 text-white text-xs px-2.5 py-1 font-bold" title="切換英語發音">
+        🔊 <span class="hidden md:inline">發音:開</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN PRESENTATION STAGE -->
+  <main class="flex-1 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+    <div id="stageContainer" class="w-full max-w-6xl aspect-[16/10] sm:aspect-[16/9] min-h-[540px] max-h-[82vh] relative rounded-xl border-4 border-slate-700 shadow-2xl overflow-hidden bg-slate-950 flex flex-col">
+      <!-- Active Slide Rendered Here -->
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <footer class="w-full bg-slate-900/95 border-t-4 border-slate-700 px-4 py-2 flex items-center justify-between gap-2 z-50">
+    <button id="prevBtn" class="pixel-btn bg-slate-700 text-white px-3 sm:px-4 py-2 text-xs font-bold disabled:opacity-40 disabled:pointer-events-none">
+      ◀ 上一頁
+    </button>
+
+    <!-- Progress Dots -->
+    <div id="progressDots" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
+      <!-- Dots generated by JS -->
+    </div>
+
+    <button id="nextBtn" class="pixel-btn bg-amber-400 text-slate-950 px-3 sm:px-4 py-2 text-xs font-black disabled:opacity-40 disabled:pointer-events-none">
+      下一頁 ▶
+    </button>
+  </footer>
+
+  <script>
+    /*************************************************************************
+     * 1. WEB AUDIO 8-BIT SYNTH & TEXT-TO-SPEECH (TTS)
+     *************************************************************************/
+    const AudioEngine = {
+      ctx: null,
+      sfx: true,
+      tts: true,
+
+      init() {
+        if (!this.ctx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) this.ctx = new Ctx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+
+      tone(freq, type = 'square', dur = 0.1, delay = 0, vol = 0.11) {
+        if (!this.sfx) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + dur);
+        } catch (e) {}
+      },
+
+      click() { this.tone(540, 'square', 0.07, 0, 0.09); },
+
+      coin() {
+        this.tone(987.77, 'square', 0.08, 0, 0.11);    // B5
+        this.tone(1318.51, 'square', 0.22, 0.07, 0.11); // E6
+      },
+
+      powerUp() {
+        [330, 392, 659, 523, 587, 784].forEach((f, i) => {
+          this.tone(f, 'square', 0.08, i * 0.055, 0.1);
+        });
+      },
+
+      laser() {
+        if (!this.sfx) return;
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1100, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(140, this.ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.25);
+        } catch (e) {}
+      },
+
+      error() {
+        this.tone(180, 'sawtooth', 0.15, 0, 0.14);
+        this.tone(130, 'sawtooth', 0.22, 0.12, 0.14);
+      },
+
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.1, 0.2, 0.3, 0.45, 0.58];
+        notes.forEach((n, idx) => this.tone(n, 'square', 0.18, times[idx], 0.13));
+      },
+
+      speak(text) {
+        if (!this.tts) return;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 0.92;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (e) {}
+      }
+    };
+
+    /*************************************************************************
+     * 2. PIXEL ART INLINE SVGs
+     *************************************************************************/
+    const SVGs = {
+      schoolBus: () => `
+        <svg viewBox="0 0 140 85" class="w-full h-full drop-shadow-[0_6px_8px_rgba(0,0,0,0.6)]">
+          <rect x="14" y="16" width="112" height="50" rx="5" fill="#facc15" stroke="#0f172a" stroke-width="4"/>
+          <rect x="14" y="44" width="112" height="8" fill="#0f172a"/>
+          <rect x="22" y="23" width="18" height="16" fill="#7dd3fc" stroke="#0f172a" stroke-width="2"/>
+          <rect x="44" y="23" width="16" height="16" fill="#7dd3fc" stroke="#0f172a" stroke-width="2"/>
+          <rect x="64" y="23" width="16" height="16" fill="#7dd3fc" stroke="#0f172a" stroke-width="2"/>
+          <rect x="84" y="23" width="16" height="16" fill="#7dd3fc" stroke="#0f172a" stroke-width="2"/>
+          <rect x="104" y="23" width="14" height="28" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="38" cy="68" r="11" fill="#0f172a"/>
+          <circle cx="38" cy="68" r="4.5" fill="#e2e8f0"/>
+          <circle cx="102" cy="68" r="11" fill="#0f172a"/>
+          <circle cx="102" cy="68" r="4.5" fill="#e2e8f0"/>
+          <rect x="122" y="52" width="8" height="8" fill="#fef08a"/>
+        </svg>`,
+
+      studentNpc: () => `
+        <svg viewBox="0 0 100 120" class="w-full h-full drop-shadow-md">
+          <rect x="32" y="12" width="36" height="32" fill="#fed7aa" stroke="#0f172a" stroke-width="3"/>
+          <rect x="30" y="8" width="40" height="12" fill="#78350f"/>
+          <rect x="42" y="24" width="5" height="5" fill="#0f172a"/>
+          <rect x="57" y="24" width="5" height="5" fill="#0f172a"/>
+          <rect x="24" y="46" width="10" height="26" rx="2" fill="#92400e" stroke="#0f172a" stroke-width="3"/>
+          <rect x="32" y="44" width="36" height="34" fill="#0284c7" stroke="#0f172a" stroke-width="3"/>
+          <rect x="34" y="78" width="14" height="28" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+          <rect x="52" y="78" width="14" height="28" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+        </svg>`,
+
+      officeNpc: () => `
+        <svg viewBox="0 0 100 120" class="w-full h-full drop-shadow-md">
+          <rect x="32" y="12" width="36" height="32" fill="#fed7aa" stroke="#0f172a" stroke-width="3"/>
+          <rect x="32" y="8" width="36" height="10" fill="#1e293b"/>
+          <rect x="40" y="24" width="5" height="5" fill="#0f172a"/>
+          <rect x="55" y="24" width="5" height="5" fill="#0f172a"/>
+          <rect x="30" y="44" width="40" height="36" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+          <polygon points="46,44 54,44 52,64 48,64" fill="#a855f7"/>
+          <rect x="68" y="64" width="18" height="14" rx="2" fill="#78350f" stroke="#0f172a" stroke-width="3"/>
+          <rect x="34" y="80" width="14" height="26" fill="#0f172a"/>
+          <rect x="52" y="80" width="14" height="26" fill="#0f172a"/>
+        </svg>`,
+
+      sneakers: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <path d="M16 54 H72 L64 34 H42 L34 44 H16 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
+          <rect x="16" y="54" width="56" height="8" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+          <path d="M48 62 H106 L98 42 H76 L68 52 H48 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
+          <rect x="48" y="62" width="58" height="8" fill="#2563eb" stroke="#0f172a" stroke-width="2"/>
+        </svg>`,
+
+      blueBike: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <circle cx="30" cy="54" r="16" fill="none" stroke="#e2e8f0" stroke-width="4"/>
+          <circle cx="90" cy="54" r="16" fill="none" stroke="#e2e8f0" stroke-width="4"/>
+          <path d="M30 54 L52 32 H76 L90 54 M52 32 L58 54 H30 M76 32 L72 20 H84 M46 24 H58" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+
+      bugMonster: (color) => `
+        <svg viewBox="0 0 90 80" class="w-full h-full drop-shadow-lg">
+          <rect x="22" y="18" width="46" height="38" rx="8" fill="${color}" stroke="#0f172a" stroke-width="4"/>
+          <line x1="30" y1="18" x2="22" y2="6" stroke="${color}" stroke-width="4"/>
+          <line x1="60" y1="18" x2="68" y2="6" stroke="${color}" stroke-width="4"/>
+          <circle cx="35" cy="34" r="6" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="55" cy="34" r="6" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="35" cy="34" r="2.5" fill="#0f172a"/>
+          <circle cx="55" cy="34" r="2.5" fill="#0f172a"/>
+          <rect x="32" y="46" width="26" height="6" fill="#0f172a"/>
+          <line x1="26" y1="56" x2="20" y2="70" stroke="${color}" stroke-width="4"/>
+          <line x1="45" y1="56" x2="45" y2="72" stroke="${color}" stroke-width="4"/>
+          <line x1="64" y1="56" x2="70" y2="70" stroke="${color}" stroke-width="4"/>
+        </svg>`,
+
+      treasureChest: (opened) => `
+        <svg viewBox="0 0 160 120" class="w-full h-full drop-shadow-[0_0_20px_rgba(250,204,21,0.5)]">
+          ${opened ? `
+            <!-- Open Lid & Glow -->
+            <rect x="24" y="14" width="112" height="30" rx="6" fill="#92400e" stroke="#facc15" stroke-width="4"/>
+            <ellipse cx="80" cy="54" rx="52" ry="16" fill="#fef08a"/>
+            <circle cx="58" cy="50" r="8" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+            <circle cx="80" cy="48" r="9" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+            <circle cx="102" cy="50" r="8" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+          ` : `
+            <!-- Closed Lid -->
+            <rect x="24" y="28" width="112" height="32" rx="6" fill="#92400e" stroke="#facc15" stroke-width="4"/>
+          `}
+          <!-- Chest Base -->
+          <rect x="24" y="56" width="112" height="48" rx="4" fill="#78350f" stroke="#facc15" stroke-width="4"/>
+          <rect x="44" y="56" width="8" height="48" fill="#facc15"/>
+          <rect x="108" y="56" width="8" height="48" fill="#facc15"/>
+        </svg>`
+    };
+
+    /*************************************************************************
+     * 3. CURRICULUM DATA & APPLICATION STATE
+     *************************************************************************/
+    const SLIDE_TITLES = [
+      "01. Cover: CITY QUEST Mission 02",
+      "02. Today or yesterday? 現在 vs 過去",
+      "03. Ask about today 現在式問句 (do/does)",
+      "04. Ask about yesterday 過去式偵探 (did)",
+      "05. Two ways to say it 句型轉換機",
+      "06. Walk or ride? 步行與騎乘特例",
+      "07. Past tense power 過去式能量方塊",
+      "08. Choose the right word 雷達文法測驗",
+      "09. Fix the bugs 雷射除蟲大作戰",
+      "10. Sentence builder 體素造句高塔",
+      "11. Exit ticket 寶箱終極解鎖"
+    ];
+
+    const state = {
+      slide: 0,
+      hp: 100,
+      xp: 0,
+      // Slide 2
+      timeMode: 'present', // 'present' or 'past'
+      // Slide 3
+      s3SubjectIdx: 0,
+      s3Answered: null,
+      // Slide 4
+      s4Step: 0, // 0: initial, 1: question, 2: clues, 3: answer
+      // Slide 5
+      s5VehicleIdx: 0,
+      s5TrapTested: false,
+      // Slide 6
+      s6Matched: { walk: false, bike: false, car: false },
+      s6SelectedLeft: null,
+      // Slide 7
+      s7Unlocked: [false, false, false, false, false],
+      s7TestMode: false,
+      // Slide 8
+      s8Answers: [null, null, null, null],
+      // Slide 9
+      s9Fixed: [false, false, false],
+      // Slide 10
+      s10Level1Done: false,
+      s10Level2Done: false,
+      s10Level3Words: [],
+      s10Level3Done: false,
+      // Slide 11
+      s11Solved: [false, false, false]
+    };
+
+    function addXP(points) {
+      state.xp += points;
+      updateHUD();
+    }
+
+    function damageHP(amount) {
+      state.hp = Math.max(20, state.hp - amount);
+      updateHUD();
+    }
+
+    function healHP(amount) {
+      state.hp = Math.min(100, state.hp + amount);
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hudHpBar').style.width = `${state.hp}%`;
+      document.getElementById('hudHpText').textContent = `HP:${state.hp}`;
+      document.getElementById('hudXpText').textContent = state.xp;
+      document.getElementById('slideSelect').value = state.slide;
+
+      document.getElementById('prevBtn').disabled = state.slide === 0;
+      document.getElementById('nextBtn').disabled = state.slide === SLIDE_TITLES.length - 1;
+
+      const dotsContainer = document.getElementById('progressDots');
+      dotsContainer.innerHTML = SLIDE_TITLES.map((_, idx) => `
+        <button data-goto="${idx}" title="第 ${idx + 1} 頁"
+          class="dot-nav w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-sm border border-slate-950 transition-all cursor-pointer
+          ${idx === state.slide ? 'bg-amber-400 scale-125 shadow-[0_0_8px_#facc15]' : idx < state.slide ? 'bg-emerald-500' : 'bg-slate-600 hover:bg-slate-400'}">
+        </button>
+      `).join('');
+
+      dotsContainer.querySelectorAll('.dot-nav').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          goToSlide(parseInt(btn.dataset.goto, 10));
+        });
+      });
+    }
+
+    /*************************************************************************
+     * 4. SLIDE RENDERERS (1 TO 11)
+     *************************************************************************/
+    function renderSlide(idx) {
+      const stage = document.getElementById('stageContainer');
+      stage.innerHTML = '';
+
+      switch (idx) {
+        case 0: renderSlide1Cover(stage); break;
+        case 1: renderSlide2TimeMachine(stage); break;
+        case 2: renderSlide3AskToday(stage); break;
+        case 3: renderSlide4AskYesterday(stage); break;
+        case 4: renderSlide5TwoWays(stage); break;
+        case 5: renderSlide6WalkOrRide(stage); break;
+        case 6: renderSlide7PastPower(stage); break;
+        case 7: renderSlide8RadarQuiz(stage); break;
+        case 8: renderSlide9FixBugs(stage); break;
+        case 9: renderSlide10SentenceBuilder(stage); break;
+        case 10: renderSlide11ExitTicket(stage); break;
+      }
+
+      updateHUD();
+    }
+
+    /* --- SLIDE 1: COVER --- */
+    function renderSlide1Cover(stage) {
+      stage.innerHTML = `
+        <div class="w-full h-full relative bg-gradient-to-b from-indigo-950 via-purple-900 to-amber-700 flex flex-col items-center justify-between p-6 overflow-hidden">
+          <!-- Cyberpunk Skyline Silhouette -->
+          <div class="absolute bottom-0 inset-x-0 h-44 flex items-end justify-around opacity-40 pointer-events-none">
+            <div class="w-20 h-40 bg-slate-950 border-t-4 border-cyan-400"></div>
+            <div class="w-24 h-52 bg-slate-950 border-t-4 border-purple-400"></div>
+            <div class="w-16 h-36 bg-slate-950 border-t-4 border-amber-400"></div>
+            <div class="w-28 h-48 bg-slate-950 border-t-4 border-emerald-400"></div>
+          </div>
+
+          <!-- Glowing Rainbow Time Portal -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-72 h-72 sm:w-96 sm:h-96 rounded-full border-[14px] border-dashed border-cyan-400/70 shadow-[0_0_60px_rgba(34,211,238,0.6)] animate-portal"></div>
+            <div class="absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full border-[10px] border-dotted border-fuchsia-400/80 shadow-[0_0_40px_rgba(232,121,249,0.7)] animate-portal" style="animation-direction: reverse;"></div>
+          </div>
+
+          <!-- Title -->
+          <div class="relative z-10 text-center mt-4 sm:mt-8">
+            <h1 class="font-pixel text-3xl sm:text-5xl md:text-6xl title-gold tracking-wider mb-3">
+              CITY QUEST
+            </h1>
+            <h2 class="font-pixel text-base sm:text-2xl title-cyan">
+              MISSION 02 · Time travel
+            </h2>
+          </div>
+
+          <!-- Flying Time-Travel School Bus -->
+          <div class="relative z-10 w-44 h-28 sm:w-56 sm:h-36 animate-float">
+            ${SVGs.schoolBus()}
+          </div>
+
+          <!-- Press Start -->
+          <div class="relative z-10 mb-4">
+            <button id="pressStartBtn" class="pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 px-8 py-4 font-pixel text-base sm:text-xl animate-pulse-glow">
+              ▶ PRESS START
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('pressStartBtn').addEventListener('click', () => {
+        AudioEngine.powerUp();
+        AudioEngine.speak('City Quest! Mission two: Time travel!');
+        goToSlide(1);
+      });
+    }
+
+    /* --- SLIDE 2: TODAY OR YESTERDAY? --- */
+    function renderSlide2TimeMachine(stage) {
+      const isPresent = state.timeMode === 'present';
+
+      stage.innerHTML = `
+        <div class="w-full h-full flex flex-col relative overflow-hidden">
+          <!-- Top Banner -->
+          <div class="bg-slate-900 border-b-4 border-slate-700 py-2.5 px-4 flex flex-wrap items-center justify-between gap-2 z-20">
+            <span class="font-pixel text-xs sm:text-base text-white">Today or yesterday?</span>
+            <div class="flex items-center gap-2">
+              <button id="btnPresent" class="pixel-btn px-3 py-1.5 text-xs font-bold ${isPresent ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-emerald-300'}">
+                ☀️ Every day (現在)
+              </button>
+              <button id="btnPast" class="pixel-btn px-3 py-1.5 text-xs font-bold ${!isPresent ? 'bg-purple-500 text-white' : 'bg-slate-800 text-purple-300'}">
+                🌙 Yesterday (過去)
+              </button>
+            </div>
+          </div>
+
+          <!-- Split Screen Arena -->
+          <div class="flex-1 grid grid-cols-1 md:grid-cols-2">
+            <!-- Left: Daytime City (Present) -->
+            <div id="leftDayZone" class="cursor-pointer transition-all duration-300 p-5 flex flex-col items-center justify-between bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-500 border-b-4 md:border-b-0 md:border-r-4 border-slate-900
+              ${isPresent ? 'opacity-100 scale-100' : 'opacity-45 hover:opacity-75'}">
+              <div class="pixel-panel neon-green px-5 py-3 text-center mt-2">
+                <div class="text-xl sm:text-2xl font-black text-emerald-400">Every day ➔ 現在</div>
+                <div class="text-xs text-slate-300 mt-1">描述習慣、每天發生的事</div>
+              </div>
+
+              <div class="text-6xl animate-float">⬅️</div>
+
+              <div class="pixel-panel w-full max-w-md p-4 text-center">
+                <div class="text-xs text-emerald-300 font-bold mb-1">現在式例句 (點擊聽發音)</div>
+                <p class="text-lg sm:text-xl font-black text-white">
+                  I <span class="text-emerald-400 underline">take</span> a bus to school <span class="text-amber-300">every day</span>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Night City (Past) -->
+            <div id="rightNightZone" class="cursor-pointer transition-all duration-300 p-5 flex flex-col items-center justify-between bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-900
+              ${!isPresent ? 'opacity-100 scale-100' : 'opacity-45 hover:opacity-75'}">
+              <div class="pixel-panel neon-purple px-5 py-3 text-center mt-2">
+                <div class="text-xl sm:text-2xl font-black text-purple-300">Yesterday ➔ 過去</div>
+                <div class="text-xs text-slate-300 mt-1">描述昨天、已經發生的事</div>
+              </div>
+
+              <div class="text-6xl animate-float">➡️</div>
+
+              <div class="pixel-panel w-full max-w-md p-4 text-center">
+                <div class="text-xs text-purple-300 font-bold mb-1">過去式例句 (點擊聽發音)</div>
+                <p class="text-lg sm:text-xl font-black text-white">
+                  I <span class="text-purple-400 underline">took</span> a bus to school <span class="text-amber-300">yesterday</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const selectPresent = () => {
+        state.timeMode = 'present';
+        AudioEngine.click();
+        AudioEngine.speak('Every day! I take a bus to school every day.');
+        renderSlide2TimeMachine(stage);
+      };
+
+      const selectPast = () => {
+        state.timeMode = 'past';
+        AudioEngine.powerUp();
+        AudioEngine.speak('Yesterday! I took a bus to school yesterday.');
+        renderSlide2TimeMachine(stage);
+      };
+
+      document.getElementById('btnPresent').addEventListener('click', selectPresent);
+      document.getElementById('leftDayZone').addEventListener('click', selectPresent);
+      document.getElementById('btnPast').addEventListener('click', selectPast);
+      document.getElementById('rightNightZone').addEventListener('click', selectPast);
+    }
+
+    /* --- SLIDE 3: ASK ABOUT TODAY (DO / DOES) --- */
+    function renderSlide3AskToday(stage) {
+      const subjects = [
+        { label: 'you (你)', ans: 'do', sentence: 'How do you go to school?' },
+        { label: 'Johnny (他)', ans: 'does', sentence: 'How does Johnny go to work?' },
+        { label: 'she (她)', ans: 'does', sentence: 'How does she go to school?' },
+        { label: 'they (他們)', ans: 'do', sentence: 'How do they go to work?' },
+        { label: 'Amy (她)', ans: 'does', sentence: 'How does Amy go to school?' }
+      ];
+      const current = subjects[state.s3SubjectIdx];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-600 p-4 sm:p-6 flex flex-col justify-between">
+          <div>
+            <h2 class="font-pixel text-lg sm:text-2xl text-white drop-shadow-[0_4px_0_#0f172a]">
+              Ask about today (現在式疑問句)
+            </h2>
+          </div>
+
+          <!-- Two Reference Speech Bubbles -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
+            <div class="bg-white text-slate-900 border-4 border-slate-900 rounded-xl p-3 sm:p-4 flex items-center justify-between shadow-lg">
+              <div>
+                <p class="text-lg sm:text-2xl font-black">
+                  How <span class="bg-amber-300 px-2 rounded text-amber-900">do</span> you go to school? ⚙️
+                </p>
+                <p class="text-xs text-slate-600 font-bold mt-1">第一、二人稱 / 複數主詞 ➔ 用 do</p>
+              </div>
+              <div class="w-16 h-20 shrink-0">${SVGs.studentNpc()}</div>
+            </div>
+
+            <div class="bg-white text-slate-900 border-4 border-slate-900 rounded-xl p-3 sm:p-4 flex items-center justify-between shadow-lg">
+              <div>
+                <p class="text-lg sm:text-2xl font-black">
+                  How <span class="bg-amber-300 px-2 rounded text-amber-900">does</span> Johnny go to work? ⚙️
+                </p>
+                <p class="text-xs text-slate-600 font-bold mt-1">第三人稱單數 (he / she / Johnny) ➔ 用 does</p>
+              </div>
+              <div class="w-16 h-20 shrink-0">${SVGs.officeNpc()}</div>
+            </div>
+          </div>
+
+          <!-- Interactive Golden Gear Tester -->
+          <div class="pixel-panel neon-gold p-4 flex flex-col items-center gap-3">
+            <div class="text-xs sm:text-sm font-bold text-amber-300">
+              ⚙️ 齒輪啟動測試：切換主詞並選出正確的助動詞！
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2">
+              ${subjects.map((s, i) => `
+                <button data-idx="${i}" class="s3-sub-btn pixel-btn px-3 py-1 text-xs font-bold
+                  ${i === state.s3SubjectIdx ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-white'}">
+                  ${s.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="text-lg sm:text-2xl font-black text-white text-center">
+              How
+              <span class="inline-block min-w-[76px] border-b-4 border-amber-400 text-amber-300 px-2">
+                ${state.s3Answered === 'right' ? current.ans : '???'}
+              </span>
+              <span class="text-cyan-300">${current.label.split(' ')[0]}</span> go to school?
+            </div>
+
+            <div class="flex items-center gap-4">
+              <button data-choice="do" class="s3-choice pixel-btn bg-sky-500 text-slate-950 font-pixel text-sm px-6 py-2.5">
+                do
+              </button>
+              <button data-choice="does" class="s3-choice pixel-btn bg-amber-400 text-slate-950 font-pixel text-sm px-6 py-2.5">
+                does
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.s3-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.s3SubjectIdx = parseInt(btn.dataset.idx, 10);
+          state.s3Answered = null;
+          AudioEngine.click();
+          renderSlide3AskToday(stage);
+        });
+      });
+
+      stage.querySelectorAll('.s3-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const choice = btn.dataset.choice;
+          if (choice === current.ans) {
+            state.s3Answered = 'right';
+            AudioEngine.coin();
+            addXP(50);
+            AudioEngine.speak(current.sentence);
+            renderSlide3AskToday(stage);
+          } else {
+            AudioEngine.error();
+            damageHP(10);
+            btn.classList.add('animate-shake');
+          }
+        });
+      });
+    }
+
+    /* --- SLIDE 4: ASK ABOUT YESTERDAY (DETECTIVE SCENE) --- */
+    function renderSlide4AskYesterday(stage) {
+      const step = state.s4Step;
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-b from-indigo-950 via-slate-900 to-purple-950 p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 z-10">
+            <h2 class="font-pixel text-lg sm:text-2xl text-white drop-shadow-[0_4px_0_#090d16]">
+              Ask about yesterday (過去式偵探)
+            </h2>
+            <span class="bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1 rounded">
+              線索進度: ${step} / 3
+            </span>
+          </div>
+
+          <!-- Investigation Path & Glowing Footsteps -->
+          <div class="flex-1 flex flex-col items-center justify-center gap-4 my-2 z-10">
+            <!-- Question Box -->
+            <div class="w-full max-w-2xl pixel-panel ${step >= 1 ? 'neon-gold' : 'opacity-60'} p-4 transition-all">
+              ${step >= 1 ? `
+                <p class="text-xl sm:text-2xl font-black text-white">
+                  How <span class="text-amber-300 underline">did</span> she <span class="text-cyan-300 underline">go</span> to the library <span class="text-amber-300 underline">yesterday</span>?
+                </p>
+                ${step >= 2 ? `
+                  <div class="mt-2 text-xs sm:text-sm text-amber-200 bg-amber-950/60 border border-amber-500/40 rounded p-2">
+                    🔍 偵探重點：過去式助動詞用 <b>did</b>，後面的動詞 <b>go</b> 必須還原成<b>原形動詞</b>！
+                  </div>
+                ` : ''}
+              ` : `
+                <p class="text-center text-slate-400 font-bold">❓ 點擊下方放大鏡開始調查昨天的足跡！</p>
+              `}
+            </div>
+
+            <!-- Glowing Footsteps Trail -->
+            <div class="flex items-center gap-3 text-2xl sm:text-3xl my-1">
+              <span class="${step >= 1 ? 'opacity-100 animate-pulse' : 'opacity-20'}">👣</span>
+              <span class="${step >= 2 ? 'opacity-100 animate-pulse' : 'opacity-20'}">👣</span>
+              <span class="${step >= 3 ? 'opacity-100 animate-pulse' : 'opacity-20'}">👣</span>
+              <span class="text-3xl sm:text-4xl">🏛️ Library</span>
+            </div>
+
+            <!-- Answer Box -->
+            <div class="w-full max-w-2xl pixel-panel ${step >= 3 ? 'neon-green' : 'opacity-40'} p-4 transition-all">
+              ${step >= 3 ? `
+                <p class="text-xl sm:text-2xl font-black text-white">
+                  She <span class="text-emerald-400 underline">went</span> there <span class="text-amber-300">on foot</span>.
+                </p>
+                <p class="text-xs sm:text-sm text-emerald-200 mt-1">
+                  💡 回答過去式時，動詞 go 要變成過去式 <b>went</b>！
+                </p>
+              ` : `
+                <p class="text-center text-slate-400 font-bold">🔒 尚未揭曉回答句型</p>
+              `}
+            </div>
+          </div>
+
+          <!-- Magnifying Glass Action Button -->
+          <div class="text-center z-10">
+            <button id="investigateBtn" class="pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 px-6 py-3 font-black text-sm sm:text-base">
+              ${step < 3 ? '🔍 使用放大鏡調查線索 (Next Clue)' : '🔊 再聽一次完整問答'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('investigateBtn').addEventListener('click', () => {
+        if (state.s4Step < 3) {
+          state.s4Step++;
+          AudioEngine.powerUp();
+          addXP(40);
+          if (state.s4Step === 1) AudioEngine.speak('How did she go to the library yesterday?');
+          if (state.s4Step === 3) AudioEngine.speak('She went there on foot.');
+          renderSlide4AskYesterday(stage);
+        } else {
+          AudioEngine.speak('How did she go to the library yesterday? She went there on foot.');
+        }
+      });
+    }
+
+    /* --- SLIDE 5: TWO WAYS TO SAY IT --- */
+    function renderSlide5TwoWays(stage) {
+      const vehicles = [
+        { name: 'bus', article: 'a' },
+        { name: 'taxi', article: 'a' },
+        { name: 'train', article: 'a' },
+        { name: 'metro', article: 'the' },
+        { name: 'ship', article: 'a' },
+        { name: 'airplane', article: 'an' }
+      ];
+      const v = vehicles[state.s5VehicleIdx];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-slate-950 p-4 sm:p-6 flex flex-col justify-between">
+          <!-- Title & Equivalence Scroll -->
+          <div class="text-center">
+            <h2 class="font-pixel text-lg sm:text-2xl title-gold mb-2">Two ways to say it</h2>
+            <div class="pixel-panel neon-cyan inline-block px-4 py-2 text-base sm:text-xl font-black">
+              I <span class="text-amber-300">take ${v.article}</span> ${v.name} to school.
+              <span class="text-amber-400 mx-2">=</span>
+              I <span class="text-cyan-300">go</span> to school <span class="text-cyan-300">by ${v.name}</span>.
+            </div>
+          </div>
+
+          <!-- Two Terminal Windows -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-2 flex-1 items-center">
+            <!-- Left Terminal: Verb phrase -->
+            <div class="pixel-panel neon-gold h-full max-h-64 p-4 flex flex-col items-center justify-between">
+              <div class="font-pixel text-xs sm:text-sm text-amber-300">
+                [ take ] + [ ${v.article} ${v.name} ]
+              </div>
+              <div class="text-center my-auto">
+                <div class="text-4xl sm:text-5xl font-black text-amber-300 drop-shadow-[0_0_12px_rgba(250,204,21,0.8)]">
+                  ${v.article} / an / the
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-2">
+                  當 <b>take</b> 當動詞時，交通工具前面<b>要加冠詞</b>！
+                </p>
+              </div>
+              <button data-say="I take ${v.article} ${v.name} to school." class="s5-say pixel-btn bg-amber-400 text-slate-950 px-4 py-1.5 text-xs font-black">
+                🔊 朗讀左邊句型
+              </button>
+            </div>
+
+            <!-- Right Terminal: Prepositional phrase -->
+            <div class="pixel-panel neon-cyan h-full max-h-64 p-4 flex flex-col items-center justify-between">
+              <div class="font-pixel text-xs sm:text-sm text-cyan-300">
+                [ go ] + [ by ${v.name} ]
+              </div>
+              <div class="text-center my-auto">
+                <div class="inline-flex items-center gap-2 bg-rose-950/80 border-2 border-rose-500 rounded-lg px-4 py-2">
+                  <span class="text-2xl">🚫</span>
+                  <span class="text-lg sm:text-xl font-black text-rose-300 line-through">by ${v.article} ${v.name}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-2">
+                  用 <b>by</b> 接交通工具時，中間<b>絕對不能加 a / an / the</b>！
+                </p>
+              </div>
+              <button data-say="I go to school by ${v.name}." class="s5-say pixel-btn bg-cyan-400 text-slate-950 px-4 py-1.5 text-xs font-black">
+                🔊 朗讀右邊句型
+              </button>
+            </div>
+          </div>
+
+          <!-- Vehicle Switcher -->
+          <div class="pixel-panel p-2.5 flex flex-wrap items-center justify-center gap-2">
+            <span class="text-xs font-bold text-amber-300 mr-1">🔄 切換交通工具測試：</span>
+            ${vehicles.map((item, idx) => `
+              <button data-idx="${idx}" class="s5-veh-btn pixel-btn px-3 py-1 text-xs font-bold
+                ${idx === state.s5VehicleIdx ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-white'}">
+                ${item.name}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.s5-veh-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.s5VehicleIdx = parseInt(btn.dataset.idx, 10);
+          AudioEngine.click();
+          renderSlide5TwoWays(stage);
+        });
+      });
+
+      stage.querySelectorAll('.s5-say').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          AudioEngine.speak(btn.dataset.say);
+        });
+      });
+    }
+
+    /* --- SLIDE 6: WALK OR RIDE? --- */
+    function renderSlide6WalkOrRide(stage) {
+      const pairs = [
+        { key: 'walk', left: 'I walk to school.', right: 'on foot', speak: 'I walk to school equals I go to school on foot.' },
+        { key: 'bike', left: 'I ride a bike to school.', right: 'by bike', speak: 'I ride a bike to school equals I go to school by bike.' },
+        { key: 'car', left: 'I drive a car to school.', right: 'by car', speak: 'I drive a car to school equals I go to school by car.' }
+      ];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-slate-950 p-4 sm:p-6 flex flex-col justify-between">
+          <div class="text-center">
+            <h2 class="font-pixel text-lg sm:text-2xl title-gold mb-2">Walk or ride?</h2>
+            <div class="pixel-panel neon-gold inline-block px-4 py-1.5 text-base sm:text-xl font-black">
+              I <span class="text-amber-300">walk</span> to school. <span class="text-amber-400 mx-1">=</span> I <span class="text-cyan-300">go</span> to school <span class="text-rose-400">on foot</span>.
+            </div>
+          </div>
+
+          <!-- Visual Comparison Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
+            <div class="pixel-panel neon-gold p-3 flex items-center justify-around">
+              <div class="w-24 h-16">${SVGs.sneakers()}</div>
+              <div class="text-center">
+                <div class="text-sm font-bold text-slate-300">I walk to school.</div>
+                <div class="text-2xl sm:text-3xl font-black text-rose-400 mt-1">on foot ❗</div>
+                <div class="text-[11px] text-amber-200">步行固定用 on foot (不用 by)</div>
+              </div>
+            </div>
+
+            <div class="pixel-panel neon-green p-3 flex items-center justify-around">
+              <div class="w-24 h-16">${SVGs.blueBike()}</div>
+              <div class="text-center">
+                <div class="text-sm font-bold text-slate-300">I ride a bike to school.</div>
+                <div class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">by bike</div>
+                <div class="text-[11px] text-emerald-200">騎單車介系詞片語用 by bike</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Matching Mini-Game -->
+          <div class="pixel-panel p-3">
+            <div class="text-center text-xs font-bold text-cyan-300 mb-2">
+              🎯 句型配對挑戰：先點左邊動詞句型，再點右邊對應的介系詞片語！
+            </div>
+            <div class="grid grid-cols-2 gap-3 max-w-2xl mx-auto">
+              <div class="space-y-2">
+                ${pairs.map(p => `
+                  <button data-key="${p.key}" class="s6-left w-full pixel-btn py-2 px-3 text-xs sm:text-sm font-bold
+                    ${state.s6Matched[p.key] ? 'bg-emerald-600 text-white opacity-75' : state.s6SelectedLeft === p.key ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-white'}">
+                    ${p.left} ${state.s6Matched[p.key] ? '✅' : ''}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="space-y-2">
+                ${[pairs[1], pairs[2], pairs[0]].map(p => `
+                  <button data-key="${p.key}" data-speak="${p.speak}" class="s6-right w-full pixel-btn py-2 px-3 text-xs sm:text-sm font-black
+                    ${state.s6Matched[p.key] ? 'bg-emerald-600 text-white opacity-75' : 'bg-indigo-900 text-cyan-200'}">
+                    ${p.right} ${state.s6Matched[p.key] ? '✅' : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.s6-left').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.s6Matched[btn.dataset.key]) return;
+          state.s6SelectedLeft = btn.dataset.key;
+          AudioEngine.click();
+          renderSlide6WalkOrRide(stage);
+        });
+      });
+
+      stage.querySelectorAll('.s6-right').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.key;
+          if (state.s6Matched[key]) return;
+          if (!state.s6SelectedLeft) {
+            AudioEngine.error();
+            return;
+          }
+          if (state.s6SelectedLeft === key) {
+            state.s6Matched[key] = true;
+            state.s6SelectedLeft = null;
+            AudioEngine.coin();
+            addXP(60);
+            AudioEngine.speak(btn.dataset.speak);
+            renderSlide6WalkOrRide(stage);
+          } else {
+            AudioEngine.error();
+            damageHP(10);
+            btn.classList.add('animate-shake');
+          }
+        });
+      });
+    }
+
+    /* --- SLIDE 7: PAST TENSE POWER --- */
+    function renderSlide7PastPower(stage) {
+      const verbs = [
+        { base: 'take', past: 'took', color: 'from-amber-400 to-yellow-600', text: 'text-amber-300' },
+        { base: 'ride', past: 'rode', color: 'from-rose-500 to-red-700', text: 'text-rose-400' },
+        { base: 'drive', past: 'drove', color: 'from-purple-500 to-fuchsia-700', text: 'text-purple-300' },
+        { base: 'go', past: 'went', color: 'from-cyan-400 to-blue-600', text: 'text-cyan-300' },
+        { base: 'walk', past: 'walked', color: 'from-emerald-400 to-green-600', text: 'text-emerald-300' }
+      ];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-slate-950 p-4 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-pixel text-lg sm:text-2xl title-gold">Past tense power</h2>
+            <div class="flex gap-2">
+              <button id="unlockAllVerbsBtn" class="pixel-btn bg-amber-400 text-slate-950 px-3 py-1.5 text-xs font-black">
+                ⚡ 全部進化 / 隱藏測驗
+              </button>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300">
+            點擊左邊灰色原形動詞方塊，發射能量射線讓它進化成「過去式能量方塊」並聽發音！
+          </p>
+
+          <div class="space-y-2.5 my-auto max-w-3xl w-full mx-auto">
+            ${verbs.map((v, idx) => {
+              const unlocked = state.s7Unlocked[idx];
+              return `
+                <div class="flex items-center justify-between gap-3">
+                  <!-- Base Verb Stone Cube -->
+                  <button data-idx="${idx}" data-base="${v.base}" data-past="${v.past}"
+                    class="s7-base-btn pixel-btn bg-slate-700 hover:bg-slate-600 text-white w-36 sm:w-44 py-2.5 px-3 flex items-center gap-2 font-black text-base sm:text-lg">
+                    <span class="inline-block w-5 h-5 bg-slate-400 border-2 border-slate-900 rounded-sm"></span>
+                    <span>${v.base}</span>
+                  </button>
+
+                  <!-- Energy Arrow -->
+                  <div class="flex-1 h-4 bg-slate-800 rounded-full overflow-hidden relative flex items-center px-1">
+                    <div class="h-2 rounded-full transition-all duration-500 ${unlocked ? 'w-full bg-gradient-to-r from-cyan-400 via-emerald-300 to-amber-300 shadow-[0_0_12px_#22d3ee]' : 'w-1/4 bg-slate-600'}"></div>
+                  </div>
+
+                  <!-- Past Tense Elemental Cube -->
+                  <div class="w-40 sm:w-48">
+                    ${unlocked ? `
+                      <button data-say="${v.base}... ${v.past}" class="s7-say w-full pixel-btn bg-gradient-to-r ${v.color} text-slate-950 py-2.5 px-3 flex items-center justify-center gap-2 font-black text-base sm:text-lg">
+                        <span>💎</span> <span>${v.past}</span>
+                      </button>
+                    ` : `
+                      <button data-idx="${idx}" data-base="${v.base}" data-past="${v.past}"
+                        class="s7-base-btn w-full pixel-btn bg-slate-900 border-2 border-dashed border-slate-500 text-slate-400 py-2.5 px-3 font-pixel text-xs">
+                        ❓ 點擊進化
+                      </button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.s7-base-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          if (!state.s7Unlocked[idx]) addXP(30);
+          state.s7Unlocked[idx] = true;
+          AudioEngine.laser();
+          AudioEngine.speak(`${btn.dataset.base}... ${btn.dataset.past}!`);
+          renderSlide7PastPower(stage);
+        });
+      });
+
+      stage.querySelectorAll('.s7-say').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          AudioEngine.speak(btn.dataset.say);
+        });
+      });
+
+      document.getElementById('unlockAllVerbsBtn').addEventListener('click', () => {
+        const allOpen = state.s7Unlocked.every(Boolean);
+        state.s7Unlocked = state.s7Unlocked.map(() => !allOpen);
+        AudioEngine.powerUp();
+        renderSlide7PastPower(stage);
+      });
+    }
+
+    /* --- SLIDE 8: CHOOSE THE RIGHT WORD (RADAR QUIZ) --- */
+    function renderSlide8RadarQuiz(stage) {
+      const questions = [
+        {
+          prefix: 'Yesterday, Amy',
+          options: ['take', 'took'],
+          suffix: 'a taxi.',
+          correct: 'took',
+          full: 'Yesterday, Amy took a taxi.',
+          hint: '看到 Yesterday (昨天)，動詞要用過去式 took！'
+        },
+        {
+          prefix: 'How',
+          options: ['do', 'did'],
+          suffix: 'she go there?',
+          correct: 'did',
+          full: 'How did she go there?',
+          hint: '詢問過去發生的事，助動詞要用 did！'
+        },
+        {
+          prefix: 'Every day, he',
+          options: ['rides', 'rode'],
+          suffix: 'a bike to school.',
+          correct: 'rides',
+          full: 'Every day, he rides a bike to school.',
+          hint: 'Every day 代表現在習慣，第三人稱單數用 rides！'
+        },
+        {
+          prefix: 'We',
+          options: ['go', 'went'],
+          suffix: 'to the park yesterday.',
+          correct: 'went',
+          full: 'We went to the park yesterday.',
+          hint: '時間是 yesterday，go 的過去式是 went！'
+        }
+      ];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-slate-950 p-4 sm:p-5 flex flex-col justify-between overflow-y-auto">
+          <div class="text-center">
+            <h2 class="font-pixel text-lg sm:text-2xl title-gold">Choose the right word</h2>
+            <p class="text-xs text-cyan-300 font-bold mt-1">📡 雷達掃描時間關鍵字，選出正確的動詞！</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-auto">
+            ${questions.map((q, idx) => {
+              const userAns = state.s8Answers[idx];
+              const isSolved = userAns === q.correct;
+              return `
+                <div class="pixel-panel ${isSolved ? 'neon-green' : 'neon-cyan'} p-3.5 flex flex-col justify-between gap-2.5">
+                  <div class="text-base sm:text-lg font-black text-white">
+                    <span class="text-amber-300 mr-1">Q${idx + 1}.</span>
+                    ${q.prefix}
+                    <span class="text-amber-300">(${q.options.join(' / ')})</span>
+                    ${q.suffix}
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5">
+                    ${q.options.map(opt => {
+                      const chosenWrong = userAns === opt && opt !== q.correct;
+                      const chosenRight = isSolved && opt === q.correct;
+                      return `
+                        <button data-qidx="${idx}" data-opt="${opt}"
+                          class="s8-opt-btn pixel-btn py-2 px-3 font-black text-base
+                          ${chosenRight ? 'bg-amber-400 text-slate-950' : chosenWrong ? 'bg-rose-700 text-white' : 'bg-slate-700 hover:bg-slate-600 text-white'}">
+                          ${opt} ${chosenRight ? '✨' : chosenWrong ? '❌' : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div class="text-xs font-bold min-h-[20px] ${isSolved ? 'text-emerald-300' : userAns ? 'text-rose-300' : 'text-slate-400'}">
+                    ${isSolved ? `✅ 正確！${q.full}` : userAns ? `⚠️ 提示：${q.hint}` : '請點擊上方按鈕作答'}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.s8-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qIdx = parseInt(btn.dataset.qidx, 10);
+          const opt = btn.dataset.opt;
+          const q = questions[qIdx];
+
+          if (state.s8Answers[qIdx] === q.correct) {
+            AudioEngine.speak(q.full);
+            return;
+          }
+
+          state.s8Answers[qIdx] = opt;
+          if (opt === q.correct) {
+            AudioEngine.coin();
+            addXP(100);
+            healHP(10);
+            AudioEngine.speak(q.full);
+          } else {
+            AudioEngine.error();
+            damageHP(10);
+          }
+          renderSlide8RadarQuiz(stage);
+        });
+      });
+    }
+
+    /* --- SLIDE 9: FIX THE BUGS (LASER ZAPPER MINI-GAME) --- */
+    function renderSlide9FixBugs(stage) {
+      const bugs = [
+        {
+          color: '#22c55e',
+          before: 'He goes to work',
+          wrong: 'by a bus.',
+          fixed: 'He goes to work by bus.',
+          explain: 'by + 交通工具中間不能加 a！'
+        },
+        {
+          color: '#a855f7',
+          before: 'How did she',
+          wrong: 'went',
+          after: 'there?',
+          fixed: 'How did she go there?',
+          explain: 'did 後面要接原形動詞 go！'
+        },
+        {
+          color: '#ef4444',
+          before: 'I go there',
+          wrong: 'by foot.',
+          fixed: 'I go there on foot.',
+          explain: '走路固定用 on foot！'
+        }
+      ];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-slate-950 p-4 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-pixel text-lg sm:text-2xl title-gold">Fix the bugs!</h2>
+            <span class="text-xs sm:text-sm font-bold text-rose-300 bg-rose-950/80 border border-rose-500 px-3 py-1 rounded">
+              🔫 點擊怪物對話框裡「紅色錯誤的字」發射雷射修正！
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto">
+            ${bugs.map((b, idx) => {
+              const isFixed = state.s9Fixed[idx];
+              return `
+                <div class="flex flex-col items-center justify-between gap-3">
+                  <!-- Monster & Speech Bubble -->
+                  <div class="w-full flex flex-col items-center">
+                    <div class="w-20 h-16 transition-all duration-300 ${isFixed ? 'opacity-25 scale-75 grayscale' : 'animate-float'}">
+                      ${SVGs.bugMonster(b.color)}
+                    </div>
+
+                    <div class="w-full bg-white text-slate-900 border-4 border-slate-900 rounded-xl p-3 text-center shadow-lg mt-1">
+                      ${isFixed ? `
+                        <div class="text-rose-600 font-black line-through text-sm">${b.before} ${b.wrong} ${b.after || ''}</div>
+                        <div class="text-xs font-bold text-emerald-700 mt-1">💥 BUG FIXED!</div>
+                      ` : `
+                        <p class="text-base sm:text-lg font-black leading-snug">
+                          ${b.before}
+                          <button data-idx="${idx}" data-fixed="${b.fixed}"
+                            class="zap-bug-btn bg-rose-500 hover:bg-rose-400 text-white px-2 py-0.5 rounded underline decoration-2 cursor-pointer animate-pulse">
+                            ${b.wrong}
+                          </button>
+                          ${b.after || ''}
+                        </p>
+                      `}
+                    </div>
+                  </div>
+
+                  <!-- Laser Beam Connector -->
+                  <div class="h-6 flex items-center justify-center">
+                    ${isFixed ? `<div class="w-1.5 h-full bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>` : `<div class="text-slate-600 text-xs">▲ 雷射砲待命中</div>`}
+                  </div>
+
+                  <!-- Green Terminal Console -->
+                  <div class="w-full pixel-panel ${isFixed ? 'neon-green' : 'opacity-50'} p-3 text-center min-h-[92px] flex flex-col justify-center">
+                    ${isFixed ? `
+                      <div class="text-[10px] font-pixel text-emerald-400 mb-1">SCORE +150 XP</div>
+                      <button data-say="${b.fixed}" class="s9-say text-base sm:text-lg font-black text-emerald-300 hover:underline cursor-pointer">
+                        ${b.fixed} 🔊
+                      </button>
+                      <div class="text-[11px] text-slate-300 mt-1">${b.explain}</div>
+                    ` : `
+                      <div class="text-xs text-slate-400 font-bold">等待修正錯誤文法...</div>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.zap-bug-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          state.s9Fixed[idx] = true;
+          AudioEngine.laser();
+          addXP(150);
+          AudioEngine.speak(btn.dataset.fixed);
+          renderSlide9FixBugs(stage);
+        });
+      });
+
+      stage.querySelectorAll('.s9-say').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          AudioEngine.speak(btn.dataset.say);
+        });
+      });
+    }
+
+    /* --- SLIDE 10: SENTENCE BUILDER (3-TIER VOXEL TOWER) --- */
+    function renderSlide10SentenceBuilder(stage) {
+      const qWords = ['How', 'did', 'she', 'go', 'to', 'the', 'park', 'yesterday?'];
+      const shuffledWords = ['yesterday?', 'she', 'park', 'How', 'go', 'did', 'to', 'the'];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-slate-950 p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-pixel text-lg sm:text-2xl title-gold">Sentence builder</h2>
+            <button id="resetTowerBtn" class="pixel-btn bg-slate-700 text-white px-3 py-1 text-xs font-bold">
+              🔄 重建高塔
+            </button>
+          </div>
+
+          <!-- 3-Tier Tower Construction -->
+          <div class="max-w-3xl w-full mx-auto space-y-2.5 my-auto">
+            <!-- Level 3: Top Hologram Question -->
+            <div class="pixel-panel ${state.s10Level3Done ? 'neon-cyan bg-cyan-950/60' : 'border-dashed border-cyan-500/70'} p-3 transition-all">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-pixel text-[10px] sm:text-xs text-cyan-300">
+                  🔷 Level 3 (塔頂全息投影): 依序點擊下方單字卡組出問句！
+                </span>
+                ${state.s10Level3Done ? `<span class="text-xs font-bold text-emerald-300">✅ 完成！</span>` : ''}
+              </div>
+
+              <div class="min-h-[38px] bg-slate-900/90 border-2 border-cyan-500/50 rounded p-2 flex flex-wrap items-center gap-1.5 mb-2">
+                ${state.s10Level3Words.length > 0
+                  ? state.s10Level3Words.map(w => `<span class="bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm px-2 py-0.5 rounded">${w}</span>`).join('')
+                  : `<span class="text-xs text-slate-400">請點擊下方單字方塊排成：「她昨天怎麼去公園的？」</span>`
+                }
+              </div>
+
+              ${!state.s10Level3Done ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${shuffledWords.map(w => {
+                    const used = state.s10Level3Words.includes(w);
+                    return `
+                      <button data-word="${w}" ${used ? 'disabled' : ''}
+                        class="l3-word-btn pixel-btn px-2.5 py-1 text-xs font-bold
+                        ${used ? 'bg-slate-800 text-slate-600 opacity-40' : 'bg-cyan-600 text-white'}">
+                        ${w}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Level 2: Middle Tier -->
+            <div class="pixel-panel ${state.s10Level2Done ? 'neon-gold bg-amber-950/40' : ''} p-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-pixel text-[10px] text-amber-300 mb-1">🧱 Level 2 (中層建築)</div>
+                <p class="text-base sm:text-lg font-black text-white">
+                  She <span class="text-amber-300 underline px-1">${state.s10Level2Done ? 'rode' : '_____'}</span> a bike to the park.
+                </p>
+              </div>
+              ${!state.s10Level2Done ? `
+                <div class="flex gap-2">
+                  <button data-ans="ride" class="l2-btn pixel-btn bg-slate-700 text-white px-3 py-1.5 text-xs font-bold">ride</button>
+                  <button data-ans="rode" class="l2-btn pixel-btn bg-amber-400 text-slate-950 px-3 py-1.5 text-xs font-black">rode</button>
+                </div>
+              ` : `<span class="text-emerald-400 font-bold text-sm">✅ 已建造</span>`}
+            </div>
+
+            <!-- Level 1: Base Tier -->
+            <div class="pixel-panel ${state.s10Level1Done ? 'neon-green bg-emerald-950/40' : ''} p-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-pixel text-[10px] text-emerald-300 mb-1">🟫 Level 1 (地基建築)</div>
+                <p class="text-base sm:text-lg font-black text-white">
+                  She went to the park by <span class="text-emerald-300 underline px-1">${state.s10Level1Done ? 'bike' : '_____'}</span>.
+                </p>
+              </div>
+              ${!state.s10Level1Done ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${['yesterday', 'she', 'bike', 'park'].map(w => `
+                    <button data-ans="${w}" class="l1-btn pixel-btn bg-emerald-500 text-slate-950 px-3 py-1.5 text-xs font-black">
+                      ${w}
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `<span class="text-emerald-400 font-bold text-sm">✅ 已建造</span>`}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Level 1 Handlers
+      stage.querySelectorAll('.l1-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.ans === 'bike') {
+            state.s10Level1Done = true;
+            AudioEngine.coin();
+            addXP(80);
+            AudioEngine.speak('She went to the park by bike.');
+            renderSlide10SentenceBuilder(stage);
+          } else {
+            AudioEngine.error();
+            damageHP(10);
+            btn.classList.add('animate-shake');
+          }
+        });
+      });
+
+      // Level 2 Handlers
+      stage.querySelectorAll('.l2-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.ans === 'rode') {
+            state.s10Level2Done = true;
+            AudioEngine.coin();
+            addXP(80);
+            AudioEngine.speak('She rode a bike to the park.');
+            renderSlide10SentenceBuilder(stage);
+          } else {
+            AudioEngine.error();
+            damageHP(10);
+            btn.classList.add('animate-shake');
+          }
+        });
+      });
+
+      // Level 3 Word Tile Ordering Handlers
+      stage.querySelectorAll('.l3-word-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const word = btn.dataset.word;
+          const expectedNext = qWords[state.s10Level3Words.length];
+          if (word === expectedNext) {
+            state.s10Level3Words.push(word);
+            AudioEngine.click();
+            if (state.s10Level3Words.length === qWords.length) {
+              state.s10Level3Done = true;
+              AudioEngine.powerUp();
+              addXP(150);
+              AudioEngine.speak('How did she go to the park yesterday?');
+            }
+            renderSlide10SentenceBuilder(stage);
+          } else {
+            AudioEngine.error();
+            damageHP(5);
+            btn.classList.add('animate-shake');
+          }
+        });
+      });
+
+      document.getElementById('resetTowerBtn').addEventListener('click', () => {
+        state.s10Level1Done = false;
+        state.s10Level2Done = false;
+        state.s10Level3Words = [];
+        state.s10Level3Done = false;
+        AudioEngine.click();
+        renderSlide10SentenceBuilder(stage);
+      });
+    }
+
+    /* --- SLIDE 11: EXIT TICKET (TREASURE CHEST UNLOCK FINALE) --- */
+    function renderSlide11ExitTicket(stage) {
+      const locks = [
+        {
+          q: '1. How _____ he go to work every day?',
+          options: ['do', 'does', 'did'],
+          ans: 'does',
+          full: 'How does he go to work every day?'
+        },
+        {
+          q: '2. She went there _____ foot.',
+          options: ['by', 'on', 'in'],
+          ans: 'on',
+          full: 'She went there on foot.'
+        },
+        {
+          q: '3. We _____ (take) a train yesterday.',
+          options: ['take', 'takes', 'took'],
+          ans: 'took',
+          full: 'We took a train yesterday.'
+        }
+      ];
+
+      const allUnlocked = state.s11Solved.every(Boolean);
+      const coins = Array.from({ length: 14 }, (_, i) => ({
+        left: 5 + i * 6.8,
+        delay: (i % 4) * 0.4,
+        dur: 2.2 + (i % 3) * 0.5
+      }));
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-b from-slate-950 via-indigo-950 to-purple-950 p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          ${allUnlocked ? coins.map(c => `
+            <div style="left: ${c.left}%; animation: coinFall ${c.dur}s linear ${c.delay}s infinite;"
+              class="absolute top-0 w-7 h-7 rounded-full bg-amber-400 border-2 border-white flex items-center justify-center font-pixel text-[10px] text-amber-950 shadow-lg pointer-events-none z-30">
+              $
+            </div>
+          `).join('') : ''}
+
+          <div class="text-center z-10">
+            <h2 class="font-pixel text-2xl sm:text-4xl title-gold">Exit ticket</h2>
+            <p class="text-xs sm:text-sm text-cyan-300 font-bold mt-1">
+              ${allUnlocked
+                ? '🎉 恭喜解開全部三道黃金鎖！時空旅行任務大成功！'
+                : '🔑 答對三道題目，解開黃金寶箱的三把鎖吧！'}
+            </p>
+          </div>
+
+          <!-- Center Treasure Chest + 3 Question Panels -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center my-auto z-10">
+            <!-- Left Panel: Q1 -->
+            <div>
+              ${renderLockCard(locks[0], 0)}
+            </div>
+
+            <!-- Center Chest -->
+            <div class="flex flex-col items-center justify-center">
+              <div class="w-44 h-36 sm:w-52 sm:h-40 animate-float">
+                ${SVGs.treasureChest(allUnlocked)}
+              </div>
+
+              <!-- 3 Keyhole Indicators -->
+              <div class="flex items-center gap-3 mt-2 bg-slate-900/90 border-2 border-amber-400 px-4 py-1.5 rounded-full">
+                ${state.s11Solved.map((ok, i) => `
+                  <span class="text-lg ${ok ? 'text-emerald-400' : 'text-slate-500'}">
+                    ${ok ? '🔓' : '🔒'}
+                  </span>
+                `).join('')}
+              </div>
+
+              ${allUnlocked ? `
+                <div class="mt-3 text-center">
+                  <div class="font-pixel text-xs sm:text-sm text-emerald-300 mb-2">
+                    TOTAL SCORE: ${state.xp} XP!
+                  </div>
+                  <button id="replayMission2Btn" class="pixel-btn bg-amber-400 text-slate-950 px-4 py-2 font-black text-xs">
+                    🔄 重新挑戰 Mission 02
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Right Panels: Q2 & Q3 -->
+            <div class="space-y-3">
+              ${renderLockCard(locks[1], 1)}
+              ${renderLockCard(locks[2], 2)}
+            </div>
+          </div>
+        </div>
+      `;
+
+      function renderLockCard(item, idx) {
+        const solved = state.s11Solved[idx];
+        return `
+          <div class="pixel-panel ${solved ? 'neon-green' : 'neon-cyan'} p-3.5">
+            <p class="text-sm sm:text-base font-black text-white mb-2.5">${item.q}</p>
+            ${solved ? `
+              <button data-say="${item.full}" class="s11-say w-full bg-emerald-500 text-slate-950 font-black py-1.5 px-3 rounded text-sm">
+                ✅ ${item.full} 🔊
+              </button>
+            ` : `
+              <div class="grid grid-cols-3 gap-2">
+                ${item.options.map(opt => `
+                  <button data-idx="${idx}" data-opt="${opt}" data-ans="${item.ans}" data-full="${item.full}"
+                    class="s11-opt-btn pixel-btn bg-slate-800 hover:bg-cyan-600 text-white py-1.5 px-2 font-black text-xs sm:text-sm">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      stage.querySelectorAll('.s11-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          const opt = btn.dataset.opt;
+          const ans = btn.dataset.ans;
+          if (opt === ans) {
+            state.s11Solved[idx] = true;
+            addXP(150);
+            healHP(15);
+            if (state.s11Solved.every(Boolean)) {
+              AudioEngine.victory();
+              AudioEngine.speak('Congratulations! Mission two accomplished!');
+            } else {
+              AudioEngine.coin();
+              AudioEngine.speak(btn.dataset.full);
+            }
+            renderSlide11ExitTicket(stage);
+          } else {
+            AudioEngine.error();
+            damageHP(10);
+            btn.classList.add('animate-shake');
+          }
+        });
+      });
+
+      stage.querySelectorAll('.s11-say').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          AudioEngine.speak(btn.dataset.say);
+        });
+      });
+
+      const replayBtn = document.getElementById('replayMission2Btn');
+      if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+          state.hp = 100;
+          state.xp = 0;
+          state.s3Answered = null;
+          state.s4Step = 0;
+          state.s6Matched = { walk: false, bike: false, car: false };
+          state.s6SelectedLeft = null;
+          state.s7Unlocked = [false, false, false, false, false];
+          state.s8Answers = [null, null, null, null];
+          state.s9Fixed = [false, false, false];
+          state.s10Level1Done = false;
+          state.s10Level2Done = false;
+          state.s10Level3Words = [];
+          state.s10Level3Done = false;
+          state.s11Solved = [false, false, false];
+          AudioEngine.click();
+          goToSlide(0);
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 5. NAVIGATION & INITIALIZATION
+     *************************************************************************/
+    function goToSlide(index) {
+      if (index < 0 || index >= SLIDE_TITLES.length) return;
+      state.slide = index;
+      renderSlide(index);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const select = document.getElementById('slideSelect');
+      SLIDE_TITLES.forEach((t, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = t;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener('change', (e) => {
+        AudioEngine.click();
+        goToSlide(parseInt(e.target.value, 10));
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        AudioEngine.click();
+        goToSlide(state.slide - 1);
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        AudioEngine.click();
+        goToSlide(state.slide + 1);
+      });
+
+      document.getElementById('toggleSfxBtn').addEventListener('click', (e) => {
+        AudioEngine.sfx = !AudioEngine.sfx;
+        e.currentTarget.innerHTML = AudioEngine.sfx
+          ? `🎵 <span class="hidden md:inline">音效:開</span>`
+          : `🔇 <span class="hidden md:inline">音效:關</span>`;
+        if (AudioEngine.sfx) AudioEngine.click();
+      });
+
+      document.getElementById('toggleTtsBtn').addEventListener('click', (e) => {
+        AudioEngine.tts = !AudioEngine.tts;
+        e.currentTarget.innerHTML = AudioEngine.tts
+          ? `🔊 <span class="hidden md:inline">發音:開</span>`
+          : `🔈 <span class="hidden md:inline">發音:關</span>`;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          AudioEngine.click();
+          goToSlide(state.slide + 1);
+        } else if (e.key === 'ArrowLeft') {
+          AudioEngine.click();
+          goToSlide(state.slide - 1);
+        }
+      });
+
+      goToSlide(0);
+    });
+  </script>
+</body>
+</html>
