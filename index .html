@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITY QUEST: MISSION 01 - Transportation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-pixel: 'Press Start 2P', 'DotGothic16', monospace;
+      --font-zh: 'DotGothic16', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #141824;
+      color: #ffffff;
+      font-family: var(--font-zh);
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: var(--font-pixel);
+    }
+
+    .font-zh {
+      font-family: var(--font-zh);
+    }
+
+    /* Pixel Art Borders & Panels */
+    .pixel-box {
+      border: 4px solid #1e1e24;
+      box-shadow:
+        inset -4px -4px 0px rgba(0, 0, 0, 0.25),
+        inset 4px 4px 0px rgba(255, 255, 255, 0.35),
+        0 6px 0 rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+    }
+
+    .pixel-panel-wood {
+      background: #e6cfa3;
+      color: #2b1d0e;
+      border: 4px solid #4a2e16;
+      box-shadow:
+        inset -4px -4px 0px #c4a672,
+        inset 4px 4px 0px #f7e6c4,
+        0 6px 0 rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+    }
+
+    .pixel-panel-dark {
+      background: #1b2234;
+      color: #ffffff;
+      border: 4px solid #3c4b70;
+      box-shadow:
+        inset -4px -4px 0px #101522,
+        inset 4px 4px 0px #2b3652,
+        0 6px 0 rgba(0, 0, 0, 0.5);
+      border-radius: 6px;
+    }
+
+    .pixel-btn {
+      transition: transform 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+      border: 4px solid #1a1a1a;
+      box-shadow:
+        inset -3px -3px 0px rgba(0, 0, 0, 0.3),
+        inset 3px 3px 0px rgba(255, 255, 255, 0.35),
+        0 4px 0 #1a1a1a;
+      border-radius: 6px;
+    }
+
+    .pixel-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 2px 2px 0px rgba(0, 0, 0, 0.35),
+        0 1px 0 #1a1a1a;
+    }
+
+    /* 3D Title Text */
+    .title-3d {
+      color: #ffde3b;
+      text-shadow:
+        0 3px 0 #d97706,
+        0 6px 0 #92400e,
+        0 9px 0 #1e293b,
+        3px 0 0 #1e293b,
+        -3px 0 0 #1e293b,
+        0 -3px 0 #1e293b;
+    }
+
+    .title-3d-blue {
+      color: #60a5fa;
+      text-shadow:
+        0 3px 0 #2563eb,
+        0 6px 0 #1e3a8a,
+        0 9px 0 #0f172a,
+        3px 0 0 #0f172a,
+        -3px 0 0 #0f172a,
+        0 -3px 0 #0f172a;
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes pulseStart {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7), 0 8px 0 #7c2d12; }
+      50% { transform: scale(1.06); box-shadow: 0 0 25px 10px rgba(251, 191, 36, 0.5), 0 8px 0 #7c2d12; }
+    }
+
+    @keyframes flyAcross {
+      0% { transform: translateX(-120px) translateY(0px); }
+      50% { transform: translateX(45vw) translateY(-10px); }
+      100% { transform: translateX(105vw) translateY(0px); }
+    }
+
+    @keyframes driveBus {
+      0% { transform: translateX(105vw); }
+      100% { transform: translateX(-180px); }
+    }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(-10%); }
+      100% { transform: translateX(110vw); }
+    }
+
+    @keyframes bouncePawn {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-14px) scale(1.08); }
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1.1); }
+      25% { transform: rotate(-18deg) scale(1.15); }
+      50% { transform: rotate(18deg) scale(1.1); }
+      75% { transform: rotate(-12deg) scale(1.15); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes coinFall {
+      0% { transform: translateY(-60px) rotateY(0deg); opacity: 1; }
+      100% { transform: translateY(520px) rotateY(720deg); opacity: 0.9; }
+    }
+
+    @keyframes fireworkPop {
+      0% { transform: scale(0.2); opacity: 1; }
+      70% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .animate-float { animation: floatSlow 2.6s ease-in-out infinite; }
+    .animate-start { animation: pulseStart 1.8s infinite; }
+    .animate-plane { animation: flyAcross 16s linear infinite; }
+    .animate-bus { animation: driveBus 13s linear infinite; }
+    .animate-pawn { animation: bouncePawn 0.9s ease-in-out infinite; }
+    .animate-dice { animation: diceShake 0.45s ease-in-out infinite; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #141824; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950">
+
+  <!-- TOP HUD NAVIGATION BAR -->
+  <header class="w-full bg-slate-900 border-b-4 border-slate-700 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-50">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span class="bg-amber-400 text-slate-950 font-pixel text-[10px] sm:text-xs px-2.5 py-1.5 rounded border-2 border-slate-950 font-bold">
+        QUEST 01
+      </span>
+      <select id="slideSelect" aria-label="選擇投影片頁面" class="bg-slate-800 text-amber-300 border-2 border-slate-600 rounded px-2 py-1 text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-400 cursor-pointer">
+        <!-- Populated by JS -->
+      </select>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="hidden md:flex items-center gap-2 flex-1 max-w-md mx-4">
+      <span class="text-xs font-pixel text-slate-400" id="slideCounter">1/15</span>
+      <div class="w-full h-4 bg-slate-800 border-2 border-slate-600 rounded overflow-hidden p-0.5">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width: 6.66%;"></div>
+      </div>
+    </div>
+
+    <!-- Audio & TTS Controls -->
+    <div class="flex items-center gap-2">
+      <button id="toggleSfxBtn" class="pixel-btn bg-indigo-600 text-white text-xs px-2.5 py-1.5 font-bold flex items-center gap-1" title="切換 8-bit 音效">
+        <span id="sfxIcon">🎵</span> <span class="hidden sm:inline">音效: 開</span>
+      </button>
+      <button id="toggleTtsBtn" class="pixel-btn bg-emerald-600 text-white text-xs px-2.5 py-1.5 font-bold flex items-center gap-1" title="切換英文朗讀發音">
+        <span id="ttsIcon">🔊</span> <span class="hidden sm:inline">發音: 開</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN PRESENTATION STAGE -->
+  <main class="flex-1 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden">
+    <div id="stageContainer" class="w-full max-w-6xl aspect-[16/10] sm:aspect-[16/9] min-h-[540px] max-h-[82vh] relative rounded-xl border-4 border-slate-700 shadow-2xl overflow-hidden bg-slate-900 flex flex-col">
+      <!-- Slide Content Injected Here -->
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION CONTROLS -->
+  <footer class="w-full bg-slate-900 border-t-4 border-slate-700 px-4 py-2.5 flex items-center justify-between z-50">
+    <button id="prevBtn" class="pixel-btn bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+      ◀ 上一頁 <span class="hidden sm:inline text-slate-300 text-xs">(Prev)</span>
+    </button>
+
+    <div class="text-center">
+      <p id="slideHintText" class="text-xs sm:text-sm text-amber-300 font-bold tracking-wide">
+        提示：可使用鍵盤左右方向鍵 (← / →) 切換投影片，點擊畫面元素皆可互動！
+      </p>
+    </div>
+
+    <button id="nextBtn" class="pixel-btn bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+      下一頁 <span class="hidden sm:inline text-slate-800 text-xs">(Next)</span> ▶
+    </button>
+  </footer>
+
+  <!-- BOARD GAME CHALLENGE MODAL (Used on Slide 13) -->
+  <div id="boardModal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+    <div class="pixel-panel-wood max-w-lg w-full p-6 text-center relative animate-float">
+      <div id="modalTeamBadge" class="inline-block px-4 py-1 rounded text-white font-bold text-sm mb-3 border-2 border-black">
+        BLUE TEAM 挑戰任務
+      </div>
+      <h3 class="text-xl sm:text-2xl font-black text-amber-950 mb-2">Look! Say the phrase or make a sentence!</h3>
+      <p class="text-sm text-amber-900 mb-4">請唸出這個交通工具的英文片語，或造一個完整句子（如：I take a bus to school.）！</p>
+
+      <div id="modalVehicleArt" class="w-36 h-28 mx-auto bg-sky-100 border-4 border-amber-900 rounded-lg flex items-center justify-center mb-4 p-2 shadow-inner">
+        <!-- SVG injected -->
+      </div>
+
+      <div id="modalAnswerBox" class="bg-amber-100 border-2 border-amber-800 rounded-lg p-3 mb-5">
+        <p id="modalEnglish" class="text-2xl font-black text-blue-800 mb-1">take a bus</p>
+        <p id="modalChinese" class="text-base font-bold text-slate-700">搭公車</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="modalSpeakBtn" class="pixel-btn bg-sky-500 text-white px-4 py-2.5 font-bold text-sm flex items-center gap-1.5">
+          🔊 聽發音
+        </button>
+        <button id="modalCompleteBtn" class="pixel-btn bg-emerald-500 text-slate-950 px-5 py-2.5 font-black text-sm flex items-center gap-1.5">
+          ✅ 答對了！+100 XP (換下一隊)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. SOUND EFFECTS (WEB AUDIO API 8-BIT SYNTH) & SPEECH (TTS)
+     *************************************************************************/
+    const AudioEngine = {
+      ctx: null,
+      sfxEnabled: true,
+      ttsEnabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, type = 'square', duration = 0.12, delay = 0, vol = 0.12) {
+        if (!this.sfxEnabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) { /* Ignore audio errors */ }
+      },
+
+      click() {
+        this.playTone(520, 'square', 0.08, 0, 0.1);
+      },
+
+      reveal() {
+        this.playTone(587.33, 'square', 0.09, 0, 0.12);     // D5
+        this.playTone(880, 'square', 0.18, 0.08, 0.12);      // A5
+      },
+
+      success() {
+        this.playTone(523.25, 'square', 0.1, 0, 0.12);       // C5
+        this.playTone(659.25, 'square', 0.1, 0.09, 0.12);    // E5
+        this.playTone(783.99, 'square', 0.1, 0.18, 0.12);    // G5
+        this.playTone(1046.5, 'square', 0.28, 0.27, 0.14);   // C6
+      },
+
+      diceTick() {
+        this.playTone(260 + Math.random() * 240, 'triangle', 0.05, 0, 0.12);
+      },
+
+      hop() {
+        this.playTone(440, 'sine', 0.08, 0, 0.14);
+        this.playTone(660, 'sine', 0.08, 0.05, 0.14);
+      },
+
+      tick() {
+        this.playTone(800, 'square', 0.04, 0, 0.06);
+      },
+
+      speak(text) {
+        if (!this.ttsEnabled) return;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = 0.92;
+            utter.pitch = 1.05;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) { /* Fallback silent */ }
+      }
+    };
+
+    /*************************************************************************
+     * 2. PIXEL ART INLINE SVG LIBRARY (ZERO EXTERNAL IMAGE DEPENDENCIES)
+     *************************************************************************/
+    const PixelSVGs = {
+      bus: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <rect x="12" y="18" width="96" height="44" rx="4" fill="#facc15" stroke="#1e293b" stroke-width="4"/>
+          <rect x="12" y="42" width="96" height="8" fill="#1e293b"/>
+          <rect x="18" y="24" width="16" height="14" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+          <rect x="38" y="24" width="14" height="14" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+          <rect x="56" y="24" width="14" height="14" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+          <rect x="74" y="24" width="14" height="14" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+          <rect x="92" y="24" width="10" height="24" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="32" cy="64" r="10" fill="#1e293b"/>
+          <circle cx="32" cy="64" r="4" fill="#cbd5e1"/>
+          <circle cx="88" cy="64" r="10" fill="#1e293b"/>
+          <circle cx="88" cy="64" r="4" fill="#cbd5e1"/>
+          <rect x="8" y="50" width="6" height="8" fill="#fef08a"/>
+        </svg>`,
+
+      taxi: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <rect x="46" y="12" width="28" height="10" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+          <text x="60" y="20" font-size="7" font-family="monospace" font-weight="bold" text-anchor="middle" fill="#1e293b">TAXI</text>
+          <path d="M28 36 L40 22 H80 L92 36 Z" fill="#facc15" stroke="#1e293b" stroke-width="4"/>
+          <rect x="14" y="36" width="92" height="24" rx="4" fill="#facc15" stroke="#1e293b" stroke-width="4"/>
+          <polygon points="42,25 58,25 58,35 33,35" fill="#bae6fd"/>
+          <polygon points="62,25 78,25 87,35 62,35" fill="#bae6fd"/>
+          <rect x="24" y="45" width="72" height="5" fill="#1e293b" stroke-dasharray="6,6"/>
+          <circle cx="34" cy="62" r="10" fill="#1e293b"/>
+          <circle cx="34" cy="62" r="4" fill="#e2e8f0"/>
+          <circle cx="86" cy="62" r="10" fill="#1e293b"/>
+          <circle cx="86" cy="62" r="4" fill="#e2e8f0"/>
+        </svg>`,
+
+      car: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <path d="M28 36 L42 20 H78 L92 36 Z" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
+          <rect x="14" y="36" width="92" height="24" rx="4" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
+          <polygon points="44,24 58,24 58,35 34,35" fill="#93c5fd"/>
+          <polygon points="62,24 76,24 86,35 62,35" fill="#93c5fd"/>
+          <rect x="10" y="48" width="100" height="6" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="34" cy="62" r="10" fill="#1e293b"/>
+          <circle cx="34" cy="62" r="4" fill="#94a3b8"/>
+          <circle cx="86" cy="62" r="10" fill="#1e293b"/>
+          <circle cx="86" cy="62" r="4" fill="#94a3b8"/>
+        </svg>`,
+
+      walk: () => `
+        <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
+          <!-- Head -->
+          <rect x="38" y="10" width="24" height="22" fill="#fcd34d" stroke="#1e293b" stroke-width="3"/>
+          <rect x="38" y="8" width="24" height="8" fill="#78350f"/>
+          <rect x="54" y="18" width="4" height="4" fill="#1e293b"/>
+          <!-- Body -->
+          <rect x="36" y="32" width="28" height="26" fill="#2563eb" stroke="#1e293b" stroke-width="3"/>
+          <!-- Arms -->
+          <rect x="24" y="35" width="12" height="18" rx="2" fill="#3b82f6" stroke="#1e293b" stroke-width="3" transform="rotate(15 24 35)"/>
+          <rect x="64" y="34" width="12" height="18" rx="2" fill="#3b82f6" stroke="#1e293b" stroke-width="3" transform="rotate(-20 64 34)"/>
+          <!-- Legs -->
+          <rect x="34" y="58" width="12" height="22" fill="#78350f" stroke="#1e293b" stroke-width="3" transform="rotate(18 40 58)"/>
+          <rect x="52" y="58" width="12" height="22" fill="#92400e" stroke="#1e293b" stroke-width="3" transform="rotate(-18 56 58)"/>
+        </svg>`,
+
+      bike: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <circle cx="30" cy="54" r="16" fill="none" stroke="#1e293b" stroke-width="5"/>
+          <circle cx="30" cy="54" r="11" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3,3"/>
+          <circle cx="90" cy="54" r="16" fill="none" stroke="#1e293b" stroke-width="5"/>
+          <circle cx="90" cy="54" r="11" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3,3"/>
+          <path d="M30 54 L52 34 H76 L90 54 M52 34 L58 54 H30 M76 34 L72 22 H84 M46 26 H58" fill="none" stroke="#06b6d4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="42" y="23" width="14" height="5" rx="2" fill="#78350f"/>
+        </svg>`,
+
+      motorcycle: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <circle cx="28" cy="56" r="15" fill="#1e293b"/>
+          <circle cx="28" cy="56" r="6" fill="#94a3b8"/>
+          <circle cx="92" cy="56" r="15" fill="#1e293b"/>
+          <circle cx="92" cy="56" r="6" fill="#94a3b8"/>
+          <path d="M28 56 L46 36 H74 L92 56" fill="none" stroke="#64748b" stroke-width="7"/>
+          <rect x="44" y="28" width="32" height="14" rx="4" fill="#dc2626" stroke="#1e293b" stroke-width="3"/>
+          <rect x="36" y="26" width="22" height="8" rx="2" fill="#1e293b"/>
+          <rect x="74" y="18" width="12" height="16" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+          <rect x="86" y="22" width="6" height="8" fill="#fef08a"/>
+        </svg>`,
+
+      scooter: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <circle cx="32" cy="58" r="12" fill="#1e293b"/>
+          <circle cx="32" cy="58" r="5" fill="#cbd5e1"/>
+          <circle cx="88" cy="58" r="12" fill="#1e293b"/>
+          <circle cx="88" cy="58" r="5" fill="#cbd5e1"/>
+          <path d="M24 44 H52 V56 H76 V26 H86 V56" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
+          <rect x="26" y="36" width="26" height="8" rx="3" fill="#1e293b"/>
+          <rect x="72" y="20" width="16" height="6" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+          <rect x="86" y="26" width="6" height="7" fill="#fef9c3"/>
+        </svg>`,
+
+      train: () => `
+        <svg viewBox="0 0 140 80" class="w-full h-full drop-shadow-md">
+          <line x1="6" y1="68" x2="134" y2="68" stroke="#475569" stroke-width="5"/>
+          <rect x="14" y="24" width="54" height="38" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="3"/>
+          <rect x="72" y="24" width="54" height="38" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="3"/>
+          <rect x="14" y="46" width="54" height="10" fill="#dc2626"/>
+          <rect x="72" y="46" width="54" height="10" fill="#2563eb"/>
+          <rect x="20" y="30" width="12" height="12" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+          <rect x="36" y="30" width="10" height="12" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+          <rect x="50" y="30" width="10" height="12" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+          <rect x="78" y="30" width="10" height="12" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+          <rect x="92" y="30" width="10" height="12" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+          <rect x="106" y="30" width="10" height="12" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+          <path d="M32 24 L40 14 L48 24" fill="none" stroke="#94a3b8" stroke-width="3"/>
+        </svg>`,
+
+      metro: () => `
+        <svg viewBox="0 0 140 80" class="w-full h-full drop-shadow-md">
+          <line x1="6" y1="68" x2="134" y2="68" stroke="#334155" stroke-width="5"/>
+          <path d="M22 24 H126 V60 H16 V36 Z" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
+          <rect x="18" y="46" width="108" height="7" fill="#0284c7"/>
+          <polygon points="24,28 36,28 36,42 19,42" fill="#0f172a"/>
+          <rect x="44" y="28" width="16" height="28" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+          <rect x="66" y="28" width="18" height="14" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+          <rect x="90" y="28" width="16" height="28" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+        </svg>`,
+
+      ship: () => `
+        <svg viewBox="0 0 130 80" class="w-full h-full drop-shadow-md">
+          <path d="M12 46 H118 L104 66 H24 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="3"/>
+          <rect x="20" y="56" width="88" height="8" fill="#dc2626"/>
+          <rect x="30" y="32" width="66" height="14" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
+          <rect x="42" y="20" width="40" height="12" fill="#cbd5e1" stroke="#1e293b" stroke-width="3"/>
+          <rect x="52" y="8" width="12" height="12" fill="#ef4444" stroke="#1e293b" stroke-width="3"/>
+          <rect x="36" y="36" width="8" height="6" fill="#0284c7"/>
+          <rect x="48" y="36" width="8" height="6" fill="#0284c7"/>
+          <rect x="60" y="36" width="8" height="6" fill="#0284c7"/>
+          <rect x="72" y="36" width="8" height="6" fill="#0284c7"/>
+          <path d="M6 68 Q20 62 34 68 T62 68 T90 68 T124 68" fill="none" stroke="#38bdf8" stroke-width="4"/>
+        </svg>`,
+
+      boat: () => `
+        <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-md">
+          <path d="M18 42 H102 L88 62 H32 Z" fill="#b45309" stroke="#1e293b" stroke-width="3"/>
+          <rect x="38" y="38" width="44" height="6" fill="#d97706" stroke="#1e293b" stroke-width="2"/>
+          <line x1="56" y1="44" x2="84" y2="72" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="86" cy="72" rx="8" ry="4" fill="#d97706" stroke="#1e293b" stroke-width="2"/>
+          <path d="M10 64 Q26 58 42 64 T74 64 T110 64" fill="none" stroke="#38bdf8" stroke-width="4"/>
+        </svg>`,
+
+      airplane: () => `
+        <svg viewBox="0 0 140 80" class="w-full h-full drop-shadow-md">
+          <path d="M24 42 L12 22 H24 L38 38 H96 C112 38 124 44 126 50 C124 54 110 56 96 56 H32 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+          <path d="M54 46 L38 66 H52 L74 48 Z" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
+          <path d="M104 42 H116 L120 48 H104 Z" fill="#0f172a"/>
+          <circle cx="52" cy="45" r="2.5" fill="#0284c7"/>
+          <circle cx="62" cy="45" r="2.5" fill="#0284c7"/>
+          <circle cx="72" cy="45" r="2.5" fill="#0284c7"/>
+          <circle cx="82" cy="45" r="2.5" fill="#0284c7"/>
+          <circle cx="92" cy="45" r="2.5" fill="#0284c7"/>
+          <path d="M26 49 H98" stroke="#f43f5e" stroke-width="3"/>
+        </svg>`,
+
+      explorer: () => `
+        <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-lg">
+          <!-- Hat -->
+          <rect x="22" y="28" width="76" height="8" rx="2" fill="#92400e" stroke="#1e293b" stroke-width="3"/>
+          <rect x="34" y="12" width="52" height="18" rx="3" fill="#b45309" stroke="#1e293b" stroke-width="3"/>
+          <rect x="34" y="24" width="52" height="4" fill="#451a03"/>
+          <!-- Face -->
+          <rect x="36" y="36" width="48" height="36" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+          <rect x="44" y="46" width="6" height="6" fill="#1e293b"/>
+          <rect x="70" y="46" width="6" height="6" fill="#1e293b"/>
+          <!-- Beard & Smile -->
+          <path d="M36 58 H44 V64 H76 V58 H84 V72 H36 Z" fill="#78350f"/>
+          <rect x="52" y="60" width="16" height="4" fill="#ffffff"/>
+          <!-- Shirt & Vest -->
+          <rect x="30" y="72" width="60" height="42" fill="#15803d" stroke="#1e293b" stroke-width="3"/>
+          <rect x="36" y="72" width="18" height="42" fill="#d6d3d1" stroke="#1e293b" stroke-width="2"/>
+          <rect x="66" y="72" width="18" height="42" fill="#d6d3d1" stroke="#1e293b" stroke-width="2"/>
+          <!-- Map scroll in hand -->
+          <rect x="86" y="76" width="16" height="34" rx="3" fill="#fef3c7" stroke="#1e293b" stroke-width="3" transform="rotate(15 86 76)"/>
+          <!-- Pants -->
+          <rect x="34" y="114" width="22" height="22" fill="#78350f" stroke="#1e293b" stroke-width="3"/>
+          <rect x="64" y="114" width="22" height="22" fill="#78350f" stroke="#1e293b" stroke-width="3"/>
+        </svg>`,
+
+      diceFace: (num) => {
+        const dots = {
+          1: [[50, 50]],
+          2: [[28, 28], [72, 72]],
+          3: [[26, 26], [50, 50], [74, 74]],
+          4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+          5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+          6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]
+        };
+        const list = dots[num] || dots[1];
+        const circles = list.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="9" fill="${num === 1 || num === 4 ? '#dc2626' : '#1e293b'}"/>`).join('');
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="6" y="6" width="88" height="88" rx="14" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+            <rect x="12" y="12" width="76" height="76" rx="10" fill="#f8fafc"/>
+            ${circles}
+          </svg>`;
+      }
+    };
+
+    /*************************************************************************
+     * 3. CURRICULUM & GAME DATA (ALL 15 SLIDES)
+     *************************************************************************/
+    const SLIDE_TITLES = [
+      "01. Title: City Quest 任務開始",
+      "02. Mission Briefing 任務簡報",
+      "03. Transportation Rules 交通規則秘笈",
+      "04. Zone 1: City Streets 城市街道",
+      "05. Zone 2: Daily Commute 日常通勤",
+      "06. Zone 3: Two-Wheelers 兩輪載具",
+      "07. Zone 4: Rail System 鐵路系統",
+      "08. Zone 5: Water World 水上世界",
+      "09. Zone 6: Up in the Sky 天空飛翔",
+      "10. Mini-Boss: Memory Challenge 記憶挑戰",
+      "11. Side Quest: Pair Talk 雙人對話",
+      "12. Main Event: Board Game 桌遊規則",
+      "13. Let's Play! 互動大富翁遊戲",
+      "14. Final Boss: Exit Ticket 出口測驗",
+      "15. Mission Accomplished! 任務完成"
+    ];
+
+    const BOARD_TILES = [
+      { id: 0, type: 'start', label: 'START', en: 'Start Point', zh: '起點', svg: '' },
+      { id: 1, type: 'vehicle', label: 'Bus', en: 'take a bus', zh: '搭公車', svg: 'bus' },
+      { id: 2, type: 'vehicle', label: 'Taxi', en: 'take a taxi', zh: '搭計程車', svg: 'taxi' },
+      { id: 3, type: 'vehicle', label: 'Car', en: 'drive a car', zh: '開車', svg: 'car' },
+      { id: 4, type: 'vehicle', label: 'Bike', en: 'ride a bike', zh: '騎單車', svg: 'bike' },
+      { id: 5, type: 'vehicle', label: 'Motorcycle', en: 'ride a motorcycle', zh: '騎摩托車', svg: 'motorcycle' },
+      { id: 6, type: 'vehicle', label: 'Scooter', en: 'ride a scooter', zh: '騎機車', svg: 'scooter' },
+      { id: 7, type: 'vehicle', label: 'Metro', en: 'take the metro', zh: '搭捷運', svg: 'metro' },
+      { id: 8, type: 'vehicle', label: 'Train', en: 'take a train', zh: '搭火車', svg: 'train' },
+      { id: 9, type: 'vehicle', label: 'Walk', en: 'walk to school', zh: '走路去上學', svg: 'walk' },
+      { id: 10, type: 'vehicle', label: 'Ship', en: 'take a ship', zh: '搭輪船', svg: 'ship' },
+      { id: 11, type: 'vehicle', label: 'Boat', en: 'take a boat / row a boat', zh: '搭船 / 划船', svg: 'boat' },
+      { id: 12, type: 'vehicle', label: 'Airplane', en: 'take an airplane / fly a plane', zh: '搭飛機 / 駕駛飛機', svg: 'airplane' },
+      { id: 13, type: 'finish', label: 'SCHOOL', en: 'Arrive at School!', zh: '抵達學校！任務成功！', svg: '' }
+    ];
+
+    // Coordinates (percentages x, y) for winding path on Slide 13
+    const TILE_COORDS = [
+      { x: 10, y: 18 }, // 0 START
+      { x: 26, y: 18 }, // 1 Bus
+      { x: 43, y: 18 }, // 2 Taxi
+      { x: 60, y: 18 }, // 3 Car
+      { x: 77, y: 18 }, // 4 Bike
+      { x: 85, y: 44 }, // 5 Motorcycle
+      { x: 69, y: 50 }, // 6 Scooter
+      { x: 52, y: 50 }, // 7 Metro
+      { x: 35, y: 50 }, // 8 Train
+      { x: 18, y: 50 }, // 9 Walk
+      { x: 18, y: 80 }, // 10 Ship
+      { x: 38, y: 80 }, // 11 Boat
+      { x: 58, y: 80 }, // 12 Airplane
+      { x: 82, y: 80 }  // 13 SCHOOL
+    ];
+
+    /*************************************************************************
+     * 4. APPLICATION STATE
+     *************************************************************************/
+    const state = {
+      currentSlide: 0,
+      revealedCards: {},       // tracks flipped cards per slide
+      briefingChoice: null,    // slide 2 selected option
+      ruleHighlight: null,     // slide 3 active rule
+      memoryTimer: null,       // slide 10 interval
+      memoryTimeLeft: 10,
+      pairVehicleIndex: 0,     // slide 11 selected vehicle
+      practiceDice: 5,         // slide 12 dice face
+      // Slide 13 Board Game State
+      board: {
+        turn: 'blue',          // 'blue' or 'red'
+        bluePos: 0,
+        redPos: 0,
+        blueXP: 0,
+        redXP: 0,
+        diceVal: 1,
+        isRolling: false,
+        isMoving: false,
+        winner: null
+      },
+      // Slide 14 Exit Ticket State
+      exitTickets: [false, false, false]
+    };
+
+    /*************************************************************************
+     * 5. SLIDE RENDERERS (1 TO 15)
+     *************************************************************************/
+    function renderSlide(index) {
+      // Clear running timers when switching slides
+      if (state.memoryTimer) {
+        clearInterval(state.memoryTimer);
+        state.memoryTimer = null;
+      }
+
+      const stage = document.getElementById('stageContainer');
+      stage.innerHTML = '';
+
+      switch (index) {
+        case 0: renderSlide1(stage); break;
+        case 1: renderSlide2(stage); break;
+        case 2: renderSlide3(stage); break;
+        case 3: renderZoneSlide(stage, {
+          zone: 'Zone 1: City Streets',
+          bgClass: 'from-slate-700 via-slate-600 to-emerald-800',
+          cards: [
+            { id: 'z1_1', svg: 'bus', en: 'take a bus', zh: '搭公車' },
+            { id: 'z1_2', svg: 'taxi', en: 'take a taxi', zh: '搭計程車' }
+          ]
+        }); break;
+        case 4: renderZoneSlide(stage, {
+          zone: 'Zone 2: Daily Commute',
+          bgClass: 'from-sky-400 via-sky-200 to-emerald-600',
+          cards: [
+            { id: 'z2_1', svg: 'car', en: 'drive a car', zh: '開車' },
+            { id: 'z2_2', svg: 'walk', en: 'walk', zh: '走路' }
+          ]
+        }); break;
+        case 5: renderZoneSlide(stage, {
+          zone: 'Zone 3: Two-Wheelers',
+          bgClass: 'from-slate-800 via-slate-700 to-slate-900',
+          cards: [
+            { id: 'z3_1', svg: 'bike', en: 'ride a bike', zh: '騎單車' },
+            { id: 'z3_2', svg: 'motorcycle', en: 'ride a motorcycle', zh: '騎摩托車' },
+            { id: 'z3_3', svg: 'scooter', en: 'ride a scooter', zh: '騎機車' }
+          ]
+        }); break;
+        case 6: renderSlide7Rail(stage); break;
+        case 7: renderZoneSlide(stage, {
+          zone: 'Zone 5: Water World',
+          bgClass: 'from-cyan-400 via-sky-500 to-blue-700',
+          cards: [
+            { id: 'z5_1', svg: 'ship', en: 'take a ship', zh: '搭輪船' },
+            { id: 'z5_2', svg: 'boat', en: 'take a boat / row a boat', zh: '搭船 / 划船' }
+          ]
+        }); break;
+        case 8: renderSlide9Sky(stage); break;
+        case 9: renderSlide10Memory(stage); break;
+        case 10: renderSlide11PairTalk(stage); break;
+        case 11: renderSlide12Rules(stage); break;
+        case 12: renderSlide13BoardGame(stage); break;
+        case 13: renderSlide14ExitTicket(stage); break;
+        case 14: renderSlide15Victory(stage); break;
+      }
+
+      updateHUD();
+    }
+
+    /* --- SLIDE 1: TITLE SCREEN --- */
+    function renderSlide1(stage) {
+      stage.innerHTML = `
+        <div class="w-full h-full relative bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-500 flex flex-col items-center justify-between overflow-hidden p-4">
+          <!-- Pixel Clouds -->
+          <div class="absolute top-6 left-10 w-24 h-8 bg-white/90 rounded-sm shadow-md animate-float"></div>
+          <div class="absolute top-12 right-16 w-32 h-10 bg-white/90 rounded-sm shadow-md animate-float" style="animation-delay: 1s;"></div>
+
+          <!-- Animated Flying Plane -->
+          <div class="absolute top-10 left-0 w-24 h-14 animate-plane z-10 pointer-events-none">
+            ${PixelSVGs.airplane()}
+          </div>
+
+          <!-- Pixel City Skyline Blocks -->
+          <div class="absolute bottom-16 inset-x-0 flex items-end justify-around px-4 opacity-95 pointer-events-none">
+            <div class="w-16 h-48 bg-blue-600 border-4 border-slate-900 grid grid-cols-2 gap-1 p-2">
+              <div class="bg-amber-200"></div><div class="bg-sky-200"></div>
+              <div class="bg-sky-200"></div><div class="bg-amber-200"></div>
+              <div class="bg-amber-200"></div><div class="bg-sky-200"></div>
+            </div>
+            <div class="w-20 h-60 bg-rose-600 border-4 border-slate-900 grid grid-cols-2 gap-1.5 p-2">
+              <div class="bg-amber-200"></div><div class="bg-amber-200"></div>
+              <div class="bg-sky-200"></div><div class="bg-amber-200"></div>
+              <div class="bg-amber-200"></div><div class="bg-sky-200"></div>
+              <div class="bg-sky-200"></div><div class="bg-amber-200"></div>
+            </div>
+            <div class="w-16 h-40 bg-amber-400 border-4 border-slate-900 hidden sm:grid grid-cols-2 gap-1 p-2">
+              <div class="bg-white"></div><div class="bg-white"></div>
+              <div class="bg-sky-200"></div><div class="bg-white"></div>
+            </div>
+            <div class="w-20 h-56 bg-emerald-600 border-4 border-slate-900 grid grid-cols-2 gap-1.5 p-2">
+              <div class="bg-amber-200"></div><div class="bg-sky-200"></div>
+              <div class="bg-sky-200"></div><div class="bg-amber-200"></div>
+              <div class="bg-amber-200"></div><div class="bg-sky-200"></div>
+            </div>
+            <div class="w-16 h-44 bg-indigo-600 border-4 border-slate-900 hidden md:grid grid-cols-2 gap-1 p-2">
+              <div class="bg-amber-200"></div><div class="bg-amber-200"></div>
+              <div class="bg-sky-200"></div><div class="bg-amber-200"></div>
+            </div>
+          </div>
+
+          <!-- Road & Moving School Bus -->
+          <div class="absolute bottom-0 inset-x-0 h-20 bg-slate-700 border-t-4 border-slate-900 flex items-center">
+            <div class="w-full border-t-4 border-dashed border-white/70"></div>
+            <div class="absolute bottom-3 left-0 w-28 h-20 animate-bus">
+              ${PixelSVGs.bus()}
+            </div>
+          </div>
+
+          <!-- Main Title Banner -->
+          <div class="relative z-20 text-center mt-8 sm:mt-12">
+            <h1 class="font-pixel text-3xl sm:text-5xl md:text-6xl title-3d-blue tracking-wider mb-4 leading-tight">
+              CITY QUEST/
+            </h1>
+            <h2 class="font-pixel text-lg sm:text-2xl md:text-3xl title-3d tracking-wide">
+              MISSION 01 · Transportation
+            </h2>
+          </div>
+
+          <!-- Pulsing START Button -->
+          <div class="relative z-20 mb-14 sm:mb-16">
+            <button id="startMissionBtn" class="animate-start w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-b from-amber-300 via-orange-500 to-red-600 border-8 border-amber-200 flex flex-col items-center justify-center cursor-pointer shadow-2xl group">
+              <span class="font-pixel text-2xl sm:text-3xl text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.9)] group-hover:scale-110 transition-transform">
+                START
+              </span>
+              <span class="text-xs font-bold text-amber-100 mt-2 bg-black/40 px-2 py-0.5 rounded">
+                點擊開始任務
+              </span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('startMissionBtn').addEventListener('click', () => {
+        AudioEngine.success();
+        AudioEngine.speak('City Quest! Mission one: Transportation.');
+        goToSlide(1);
+      });
+    }
+
+    /* --- SLIDE 2: MISSION BRIEFING --- */
+    function renderSlide2(stage) {
+      const options = [
+        { key: 'A', text: 'I walk.', svg: 'walk', msg: '健康滿分！Walking is great exercise! +50 XP' },
+        { key: 'B', text: 'I take a bus.', svg: 'bus', msg: '環保小尖兵！Taking a bus is super convenient! +50 XP' },
+        { key: 'C', text: 'I ride a bike.', svg: 'bike', msg: '追風少年！Riding a bike is fast and fun! +50 XP' }
+      ];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-[#7c7458] p-4 sm:p-6 flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-6">
+          <!-- Left Explorer Character Frame -->
+          <div class="w-full md:w-5/12 h-48 md:h-full pixel-box bg-gradient-to-b from-sky-400 to-emerald-600 p-4 flex flex-col items-center justify-end relative overflow-hidden">
+            <div class="absolute top-3 left-3 bg-amber-950/80 text-amber-300 px-3 py-1 rounded text-xs font-pixel">
+              GUIDE NPC
+            </div>
+            <div class="w-36 h-40 sm:w-48 sm:h-56 animate-float">
+              ${PixelSVGs.explorer()}
+            </div>
+          </div>
+
+          <!-- Right Speech Bubble -->
+          <div class="w-full md:w-7/12 h-full bg-white text-slate-900 pixel-box p-5 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="inline-block bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1 rounded mb-2 border-2 border-slate-900">
+                點擊選項回答問題並聆聽發音！
+              </div>
+              <h2 class="font-pixel text-lg sm:text-2xl md:text-3xl text-slate-900 leading-snug">
+                Mission Briefing:<br/>
+                <span class="text-blue-700">How do you go to school?</span>
+              </h2>
+            </div>
+
+            <div class="space-y-3 my-2">
+              ${options.map(opt => `
+                <button data-opt="${opt.key}" data-text="${opt.text}" data-msg="${opt.msg}"
+                  class="briefing-opt w-full flex items-center gap-4 p-2.5 sm:p-3 rounded-lg border-4 transition-all text-left
+                  ${state.briefingChoice === opt.key ? 'bg-amber-200 border-amber-500 scale-[1.02]' : 'bg-slate-100 hover:bg-amber-50 border-slate-800'}">
+                  <div class="w-14 h-12 sm:w-16 sm:h-14 shrink-0 bg-white rounded border-2 border-slate-300 p-1">
+                    ${PixelSVGs[opt.svg]()}
+                  </div>
+                  <span class="font-pixel text-sm sm:text-xl text-slate-900">
+                    ${opt.key}. ${opt.text}
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="briefingFeedback" class="min-h-[44px] flex items-center justify-center rounded-lg px-4 py-2 font-bold text-sm sm:text-base
+              ${state.briefingChoice ? 'bg-emerald-600 text-white border-2 border-slate-900' : 'bg-slate-200 text-slate-500'}">
+              ${state.briefingChoice
+                ? options.find(o => o.key === state.briefingChoice).msg
+                : '👆 請選擇一種你上學的交通方式！'}
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.briefing-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.opt;
+          const text = btn.dataset.text;
+          state.briefingChoice = key;
+          AudioEngine.success();
+          AudioEngine.speak(`How do you go to school? ${text}`);
+          renderSlide2(stage);
+        });
+      });
+    }
+
+    /* --- SLIDE 3: TRANSPORTATION RULES --- */
+    function renderSlide3(stage) {
+      const boxes = [
+        {
+          id: 'take',
+          title: 'TAKE (搭乘)',
+          color: 'bg-blue-700',
+          border: 'border-blue-950',
+          boxBg: 'bg-blue-500',
+          desc: '大型或大眾交通工具（人走進去乘坐）',
+          items: [
+            { svg: 'bus', phrase: 'take a bus', zh: '搭公車' },
+            { svg: 'train', phrase: 'take a train', zh: '搭火車' },
+            { svg: 'metro', phrase: 'take the metro', zh: '搭捷運' },
+            { svg: 'taxi', phrase: 'take a taxi', zh: '搭計程車' },
+            { svg: 'ship', phrase: 'take a ship', zh: '搭輪船' },
+            { svg: 'airplane', phrase: 'take an airplane', zh: '搭飛機' }
+          ]
+        },
+        {
+          id: 'ride',
+          title: 'RIDE (騎乘)',
+          color: 'bg-red-700',
+          border: 'border-red-950',
+          boxBg: 'bg-red-500',
+          desc: '跨坐上去騎乘的兩輪工具',
+          items: [
+            { svg: 'bike', phrase: 'ride a bike', zh: '騎單車' },
+            { svg: 'motorcycle', phrase: 'ride a motorcycle', zh: '騎摩托車' },
+            { svg: 'scooter', phrase: 'ride a scooter', zh: '騎機車' }
+          ]
+        },
+        {
+          id: 'drive',
+          title: 'DRIVE (駕駛)',
+          color: 'bg-emerald-700',
+          border: 'border-emerald-950',
+          boxBg: 'bg-emerald-500',
+          desc: '手握方向盤親自駕駛',
+          items: [
+            { svg: 'car', phrase: 'drive a car', zh: '開車' }
+          ]
+        }
+      ];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-b from-sky-400 via-sky-200 to-stone-500 p-3 sm:p-5 flex flex-col justify-between">
+          <div class="text-center">
+            <h2 class="font-pixel text-lg sm:text-2xl md:text-3xl text-white drop-shadow-[0_4px_0_#0f172a]">
+              Transportation Rules! (交通規則秘笈)
+            </h2>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 bg-white/80 inline-block px-3 py-1 rounded-full mt-1">
+              點擊任一交通工具圖示，聽聽看該搭配哪個動詞！
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 flex-1 my-3">
+            ${boxes.map(box => `
+              <div class="pixel-box bg-white/90 text-slate-900 p-3 flex flex-col justify-between">
+                <div>
+                  <div class="${box.color} text-white font-pixel text-center py-2 px-2 rounded border-2 border-slate-950 text-xs sm:text-sm shadow">
+                    ${box.title}
+                  </div>
+                  <p class="text-xs text-center text-slate-600 font-bold mt-1.5">${box.desc}</p>
+                </div>
+
+                <div class="grid ${box.items.length > 3 ? 'grid-cols-3' : box.items.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-2 my-2 flex-1 items-center">
+                  ${box.items.map(item => `
+                    <button data-phrase="${item.phrase}" data-zh="${item.zh}"
+                      class="rule-item-btn bg-slate-100 hover:bg-amber-100 border-2 border-slate-400 hover:border-amber-500 rounded-lg p-1.5 flex flex-col items-center justify-center transition-transform hover:scale-105 active:scale-95">
+                      <div class="w-16 h-12 sm:w-20 sm:h-14">${PixelSVGs[item.svg]()}</div>
+                      <span class="text-[11px] font-bold text-slate-800 mt-1">${item.zh}</span>
+                    </button>
+                  `).join('')}
+                </div>
+
+                <!-- Treasure Box Bottom -->
+                <div class="${box.boxBg} h-10 rounded border-4 ${box.border} flex items-center justify-center text-white font-pixel text-xs shadow-inner">
+                  📦 ${box.id.toUpperCase()} BOX
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div id="ruleToast" class="pixel-panel-dark py-2 px-4 text-center font-bold text-amber-300 text-sm sm:text-base">
+            👆 點擊上方寶箱裡的交通工具來練習發音！
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.rule-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const phrase = btn.dataset.phrase;
+          const zh = btn.dataset.zh;
+          AudioEngine.reveal();
+          AudioEngine.speak(phrase);
+          const toast = document.getElementById('ruleToast');
+          toast.innerHTML = `🔊 <span class="text-white font-pixel text-base sm:text-lg mx-2">${phrase}</span> (${zh})`;
+        });
+      });
+    }
+
+    /* --- SLIDES 4, 5, 6, 8: ZONE VOCABULARY REVEAL SLIDES --- */
+    function renderZoneSlide(stage, config) {
+      const cols = config.cards.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2';
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-b ${config.bgClass} p-4 sm:p-6 flex flex-col justify-between">
+          <!-- Header -->
+          <div class="text-center">
+            <h2 class="font-pixel text-xl sm:text-3xl text-white drop-shadow-[0_4px_0_#0f172a] mb-2">
+              ${config.zone}
+            </h2>
+            <div class="inline-block pixel-panel-wood px-4 py-1.5 font-bold text-sm sm:text-base">
+              What is it? Look. Guess. Say it. (點擊下方按鈕揭曉答案並發音！)
+            </div>
+          </div>
+
+          <!-- Vehicle Cards -->
+          <div class="grid grid-cols-1 ${cols} gap-4 sm:gap-6 flex-1 my-4 items-center">
+            ${config.cards.map(card => {
+              const isRevealed = !!state.revealedCards[card.id];
+              return `
+                <div class="h-full max-h-80 pixel-box bg-white/95 p-4 flex flex-col items-center justify-between">
+                  <div class="w-44 h-32 sm:w-52 sm:h-40 flex items-center justify-center animate-float">
+                    ${PixelSVGs[card.svg]()}
+                  </div>
+
+                  ${isRevealed ? `
+                    <div class="w-full flex items-center gap-2">
+                      <button data-speak="${card.en}" class="speak-again-btn flex-1 pixel-panel-wood py-3 px-3 text-center hover:bg-amber-100 cursor-pointer">
+                        <div class="font-bold text-lg sm:text-xl text-slate-950">${card.en}</div>
+                        <div class="text-sm font-bold text-amber-900">(${card.zh}) 🔊</div>
+                      </button>
+                    </div>
+                  ` : `
+                    <button data-card-id="${card.id}" data-speak="${card.en}"
+                      class="reveal-card-btn w-full pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 py-3.5 px-4 font-black text-base sm:text-lg">
+                      ❓ 點擊揭曉答案 (Reveal)
+                    </button>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="text-center">
+            <button id="revealAllBtn" class="pixel-btn bg-slate-800 text-amber-300 text-xs px-4 py-2 font-bold">
+              👁️ 全部揭曉 / 重置本頁
+            </button>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.reveal-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.cardId;
+          const phrase = btn.dataset.speak;
+          state.revealedCards[id] = true;
+          AudioEngine.reveal();
+          AudioEngine.speak(phrase);
+          renderZoneSlide(stage, config);
+        });
+      });
+
+      stage.querySelectorAll('.speak-again-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          AudioEngine.speak(btn.dataset.speak);
+        });
+      });
+
+      document.getElementById('revealAllBtn').addEventListener('click', () => {
+        const allOpen = config.cards.every(c => state.revealedCards[c.id]);
+        config.cards.forEach(c => { state.revealedCards[c.id] = !allOpen; });
+        AudioEngine.click();
+        renderZoneSlide(stage, config);
+      });
+    }
+
+    /* --- SLIDE 7: ZONE 4 RAIL SYSTEM (UPPER & UNDERGROUND) --- */
+    function renderSlide7Rail(stage) {
+      const trainOpen = !!state.revealedCards['z4_train'];
+      const metroOpen = !!state.revealedCards['z4_metro'];
+
+      stage.innerHTML = `
+        <div class="w-full h-full flex flex-col justify-between bg-sky-300 relative overflow-hidden">
+          <!-- Title -->
+          <div class="text-center pt-3 z-10">
+            <h2 class="font-pixel text-xl sm:text-3xl text-white drop-shadow-[0_4px_0_#0f172a]">
+              Zone 4: Rail System
+            </h2>
+            <span class="inline-block pixel-panel-wood px-3 py-1 text-xs sm:text-sm font-bold mt-1">
+              地上火車 vs. 地下捷運 — 點擊揭曉！
+            </span>
+          </div>
+
+          <!-- Ground Level: Train -->
+          <div class="flex-1 bg-gradient-to-b from-sky-300 to-emerald-500 border-b-8 border-amber-900 px-4 sm:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 py-2">
+            <div class="w-56 sm:w-72 h-28 animate-float">
+              ${PixelSVGs.train()}
+            </div>
+            <div class="w-full sm:w-auto min-w-[260px]">
+              ${trainOpen ? `
+                <button data-speak="take a train" class="rail-speak w-full pixel-panel-wood p-3 text-center">
+                  <div class="text-xl font-black text-slate-900">take a train (搭火車) 🔊</div>
+                </button>
+              ` : `
+                <button data-key="z4_train" data-speak="take a train" class="rail-reveal w-full pixel-btn bg-amber-400 text-slate-950 p-3 font-black text-base">
+                  ❓ 點擊揭曉地上交通工具
+                </button>
+              `}
+            </div>
+          </div>
+
+          <!-- Underground Level: Metro -->
+          <div class="flex-1 bg-gradient-to-b from-stone-800 to-stone-950 px-4 sm:px-10 flex flex-col sm:flex-row-reverse items-center justify-between gap-3 py-2">
+            <div class="w-56 sm:w-72 h-28 animate-float" style="animation-delay: 0.6s;">
+              ${PixelSVGs.metro()}
+            </div>
+            <div class="w-full sm:w-auto min-w-[260px]">
+              ${metroOpen ? `
+                <button data-speak="take the metro" class="rail-speak w-full pixel-panel-wood p-3 text-center">
+                  <div class="text-xl font-black text-slate-900">take the metro (搭捷運) 🔊</div>
+                </button>
+              ` : `
+                <button data-key="z4_metro" data-speak="take the metro" class="rail-reveal w-full pixel-btn bg-sky-400 text-slate-950 p-3 font-black text-base">
+                  ❓ 點擊揭曉地下交通工具
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.rail-reveal').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.revealedCards[btn.dataset.key] = true;
+          AudioEngine.reveal();
+          AudioEngine.speak(btn.dataset.speak);
+          renderSlide7Rail(stage);
+        });
+      });
+
+      stage.querySelectorAll('.rail-speak').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          AudioEngine.speak(btn.dataset.speak);
+        });
+      });
+    }
+
+    /* --- SLIDE 9: ZONE 6 UP IN THE SKY --- */
+    function renderSlide9Sky(stage) {
+      const passOpen = !!state.revealedCards['z6_pass'];
+      const pilotOpen = !!state.revealedCards['z6_pilot'];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-b from-sky-400 via-sky-300 to-blue-100 p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <div class="text-center z-10">
+            <h2 class="font-pixel text-xl sm:text-3xl text-white drop-shadow-[0_4px_0_#0f172a]">
+              Zone 6: Up in the Sky
+            </h2>
+            <div class="inline-block pixel-panel-wood px-4 py-1 text-xs sm:text-sm font-bold mt-1">
+              乘客「搭飛機」和機師「駕駛飛機」英文怎麼說？點擊揭曉！
+            </div>
+          </div>
+
+          <div class="w-64 sm:w-96 h-40 sm:h-48 mx-auto animate-float z-10">
+            ${PixelSVGs.airplane()}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl w-full mx-auto z-10 mb-2">
+            <!-- Passenger -->
+            <div>
+              ${passOpen ? `
+                <button data-speak="take an airplane" class="sky-speak w-full pixel-panel-wood p-3.5 text-center">
+                  <div class="text-xs font-bold text-blue-700 mb-0.5">💺 乘客 Passenger</div>
+                  <div class="text-lg sm:text-xl font-black text-slate-950">take an airplane (搭飛機) 🔊</div>
+                </button>
+              ` : `
+                <button data-key="z6_pass" data-speak="take an airplane" class="sky-reveal w-full pixel-btn bg-amber-400 text-slate-950 p-4 font-black text-base">
+                  💺 乘客動作：點擊揭曉
+                </button>
+              `}
+            </div>
+
+            <!-- Pilot -->
+            <div>
+              ${pilotOpen ? `
+                <button data-speak="fly a plane" class="sky-speak w-full pixel-panel-wood p-3.5 text-center">
+                  <div class="text-xs font-bold text-rose-700 mb-0.5">👨‍✈️ 機師 Pilot</div>
+                  <div class="text-lg sm:text-xl font-black text-slate-950">fly a plane (駕駛飛機) 🔊</div>
+                </button>
+              ` : `
+                <button data-key="z6_pilot" data-speak="fly a plane" class="sky-reveal w-full pixel-btn bg-rose-500 text-white p-4 font-black text-base">
+                  👨‍✈️ 機師動作：點擊揭曉
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.sky-reveal').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.revealedCards[btn.dataset.key] = true;
+          AudioEngine.reveal();
+          AudioEngine.speak(btn.dataset.speak);
+          renderSlide9Sky(stage);
+        });
+      });
+
+      stage.querySelectorAll('.sky-speak').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          AudioEngine.speak(btn.dataset.speak);
+        });
+      });
+    }
+
+    /* --- SLIDE 10: MINI-BOSS MEMORY CHALLENGE --- */
+    function renderSlide10Memory(stage) {
+      const cards = [
+        { id: 'm1', num: '1', zh: '搭捷運', en: 'take the metro', svg: 'metro', hp: 85 },
+        { id: 'm2', num: '2', zh: '騎單車', en: 'ride a bike', svg: 'bike', hp: 65 },
+        { id: 'm3', num: '3', zh: '開車', en: 'drive a car', svg: 'car', hp: 45 },
+        { id: 'm4', num: '4', zh: '搭計程車', en: 'take a taxi', svg: 'taxi', hp: 25 }
+      ];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-[#6d4c33] p-4 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="bg-slate-950 px-4 py-2 rounded border-2 border-amber-400">
+              <span class="font-pixel text-sm sm:text-xl text-amber-400">Mini-Boss:</span>
+              <span class="font-pixel text-sm sm:text-xl text-cyan-300"> Memory challenge</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="startTimerBtn" class="pixel-btn bg-rose-600 text-white px-3 py-2 text-xs sm:text-sm font-bold">
+                ⏱️ 開始倒數計時 (<span id="timerDisplay">${state.memoryTimeLeft}</span>s)
+              </button>
+              <button id="resetMemoryBtn" class="pixel-btn bg-slate-700 text-white px-3 py-2 text-xs sm:text-sm font-bold">
+                🔄 重置卡片
+              </button>
+            </div>
+          </div>
+
+          <p class="text-center text-amber-100 font-bold text-xs sm:text-sm">
+            挑戰規則：在血條歸零前大聲唸出英文！點擊卡片可翻面核對答案並聽發音。
+          </p>
+
+          <!-- 4 Memory Cards with HP Bars -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5 flex-1 my-3 items-center">
+            ${cards.map(c => {
+              const flipped = !!state.revealedCards[c.id];
+              const barPct = state.memoryTimer ? (state.memoryTimeLeft / 10) * 100 : c.hp;
+              return `
+                <div class="flex flex-col items-center h-full justify-center">
+                  <button data-id="${c.id}" data-en="${c.en}"
+                    class="mem-card w-full flex-1 max-h-64 rounded-xl border-4 border-white shadow-xl p-3 flex flex-col items-center justify-center transition-all cursor-pointer
+                    ${flipped ? 'bg-emerald-900 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'}">
+                    ${flipped ? `
+                      <div class="w-24 h-16 mb-2">${PixelSVGs[c.svg]()}</div>
+                      <div class="text-base sm:text-xl font-black text-amber-300 text-center">${c.en}</div>
+                      <div class="text-xs text-emerald-200 mt-1">(${c.zh}) 🔊</div>
+                    ` : `
+                      <div class="text-xl sm:text-2xl font-black tracking-wide text-center drop-shadow">
+                        ${c.num}. ${c.zh}
+                      </div>
+                      <span class="mt-3 text-xs bg-white/15 px-2.5 py-1 rounded text-amber-200">點擊翻牌</span>
+                    `}
+                  </button>
+
+                  <!-- HP Countdown Bar -->
+                  <div class="w-full h-5 bg-slate-950 border-2 border-white rounded mt-2.5 p-0.5">
+                    <div class="hp-fill h-full bg-red-600 transition-all duration-300" style="width: ${barPct}%;"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.mem-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.id;
+          const en = card.dataset.en;
+          state.revealedCards[id] = !state.revealedCards[id];
+          AudioEngine.reveal();
+          if (state.revealedCards[id]) AudioEngine.speak(en);
+          renderSlide10Memory(stage);
+        });
+      });
+
+      document.getElementById('startTimerBtn').addEventListener('click', () => {
+        if (state.memoryTimer) clearInterval(state.memoryTimer);
+        state.memoryTimeLeft = 10;
+        AudioEngine.click();
+        renderSlide10Memory(stage);
+
+        state.memoryTimer = setInterval(() => {
+          state.memoryTimeLeft--;
+          AudioEngine.tick();
+          const disp = document.getElementById('timerDisplay');
+          if (disp) disp.textContent = state.memoryTimeLeft;
+          stage.querySelectorAll('.hp-fill').forEach(bar => {
+            bar.style.width = `${Math.max(0, state.memoryTimeLeft * 10)}%`;
+          });
+
+          if (state.memoryTimeLeft <= 0) {
+            clearInterval(state.memoryTimer);
+            state.memoryTimer = null;
+            AudioEngine.success();
+          }
+        }, 1000);
+      });
+
+      document.getElementById('resetMemoryBtn').addEventListener('click', () => {
+        if (state.memoryTimer) {
+          clearInterval(state.memoryTimer);
+          state.memoryTimer = null;
+        }
+        state.memoryTimeLeft = 10;
+        cards.forEach(c => { state.revealedCards[c.id] = false; });
+        AudioEngine.click();
+        renderSlide10Memory(stage);
+      });
+    }
+
+    /* --- SLIDE 11: SIDE QUEST PAIR TALK --- */
+    function renderSlide11PairTalk(stage) {
+      const substitutions = [
+        { label: 'bus (公車)', sentence: 'I take a bus to school.', svg: 'bus' },
+        { label: 'train (火車)', sentence: 'I take a train to school.', svg: 'train' },
+        { label: 'metro (捷運)', sentence: 'I take the metro to school.', svg: 'metro' },
+        { label: 'bike (單車)', sentence: 'I ride a bike to school.', svg: 'bike' },
+        { label: 'scooter (機車)', sentence: 'I ride a scooter to school.', svg: 'scooter' },
+        { label: 'car (汽車)', sentence: 'I drive a car to school.', svg: 'car' },
+        { label: 'walk (走路)', sentence: 'I walk to school.', svg: 'walk' }
+      ];
+
+      const current = substitutions[state.pairVehicleIndex];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-r from-blue-950 via-purple-950 to-red-950 p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <!-- Title -->
+          <div class="text-center z-10">
+            <div class="inline-block bg-slate-950 border-2 border-amber-400 px-5 py-1.5 rounded">
+              <span class="font-pixel text-sm sm:text-xl text-amber-400">Side Quest:</span>
+              <span class="font-pixel text-sm sm:text-xl text-cyan-300"> Pair talk</span>
+            </div>
+          </div>
+
+          <!-- Arena Fighters & Dialogue -->
+          <div class="flex items-center justify-between gap-2 my-auto z-10">
+            <!-- Player A -->
+            <div class="hidden sm:flex flex-col items-center w-36">
+              <div class="w-24 h-28 bg-blue-500 border-4 border-blue-200 rounded-lg flex flex-col items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.7)] animate-float">
+                <span class="text-3xl">🎤</span>
+                <span class="font-pixel text-xs mt-2">P1</span>
+              </div>
+              <span class="font-pixel text-xs text-blue-300 mt-2">Player A</span>
+            </div>
+
+            <!-- Center VS + Dialogue Box -->
+            <div class="flex-1 flex flex-col items-center">
+              <div class="font-pixel text-3xl sm:text-4xl title-3d mb-3">VS</div>
+              <div class="w-full max-w-2xl pixel-panel-wood p-4 sm:p-6 text-left space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-pixel text-xs sm:text-lg text-blue-900 leading-relaxed">
+                    A: How do you go to school?
+                  </p>
+                  <button data-say="How do you go to school?" class="pair-say-btn pixel-btn bg-blue-600 text-white px-2.5 py-1 text-xs font-bold shrink-0">
+                    🔊 A
+                  </button>
+                </div>
+                <div class="border-t-2 border-amber-800/30 pt-3 flex items-center justify-between gap-2">
+                  <p class="font-pixel text-xs sm:text-lg text-red-800 leading-relaxed">
+                    B: ${current.sentence}
+                  </p>
+                  <button data-say="${current.sentence}" class="pair-say-btn pixel-btn bg-red-600 text-white px-2.5 py-1 text-xs font-bold shrink-0">
+                    🔊 B
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Player B -->
+            <div class="hidden sm:flex flex-col items-center w-36">
+              <div class="w-24 h-28 bg-red-500 border-4 border-red-200 rounded-lg flex flex-col items-center justify-center shadow-[0_0_20px_rgba(239,68,68,0.7)] animate-float" style="animation-delay: 0.7s;">
+                <span class="text-3xl">❗</span>
+                <span class="font-pixel text-xs mt-2">P2</span>
+              </div>
+              <span class="font-pixel text-xs text-red-300 mt-2">Player B</span>
+            </div>
+          </div>
+
+          <!-- Substitution Selector Bar -->
+          <div class="pixel-panel-dark p-3 z-10">
+            <div class="text-center text-xs text-amber-300 font-bold mb-2">
+              🔄 點擊下方交通工具替換句型練習 (Change transportation)：
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${substitutions.map((sub, i) => `
+                <button data-idx="${i}"
+                  class="sub-chip pixel-btn px-3 py-1.5 text-xs font-bold flex items-center gap-1.5
+                  ${i === state.pairVehicleIndex ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-white'}">
+                  <span>${sub.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.sub-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.pairVehicleIndex = parseInt(btn.dataset.idx, 10);
+          const chosen = substitutions[state.pairVehicleIndex];
+          AudioEngine.click();
+          AudioEngine.speak(chosen.sentence);
+          renderSlide11PairTalk(stage);
+        });
+      });
+
+      stage.querySelectorAll('.pair-say-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioEngine.click();
+          AudioEngine.speak(btn.dataset.say);
+        });
+      });
+    }
+
+    /* --- SLIDE 12: MAIN EVENT BOARD GAME RULES & PRACTICE DICE --- */
+    function renderSlide12Rules(stage) {
+      stage.innerHTML = `
+        <div class="w-full h-full bg-[#5c3d28] p-4 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="inline-block bg-slate-950 border-2 border-amber-400 px-4 py-2 rounded">
+              <span class="font-pixel text-sm sm:text-xl text-amber-400">Main Event:</span>
+              <span class="font-pixel text-sm sm:text-xl text-cyan-300"> Board game</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center my-auto">
+            <!-- Left Rules Scroll -->
+            <div class="pixel-panel-wood p-6 sm:p-8 space-y-4">
+              <h3 class="font-pixel text-base sm:text-lg text-amber-900 border-b-2 border-amber-800/30 pb-2">
+                📜 遊戲規則 (Game Rules)
+              </h3>
+              <ul class="space-y-3 text-base sm:text-xl font-bold text-slate-900">
+                <li>🎲 - Roll the dice. <span class="text-sm text-amber-900">(擲骰子)</span></li>
+                <li>🗣️ - Say a word or a phrase. <span class="text-sm text-amber-900">(唸出單字或片語)</span></li>
+                <li>🔄 - Take turns. <span class="text-sm text-amber-900">(兩隊輪流進行)</span></li>
+                <li class="text-emerald-800">⭐ - Bonus: Make a sentence! <span class="text-sm">(加分：造完整句子)</span></li>
+              </ul>
+            </div>
+
+            <!-- Right Interactive Practice Dice -->
+            <div class="flex flex-col items-center justify-center bg-black/25 rounded-xl p-6 border-4 border-amber-900/50">
+              <p class="text-amber-200 font-bold text-sm mb-4">點擊骰子試擲看看！</p>
+              <button id="practiceDiceBtn" class="w-32 h-32 sm:w-40 sm:h-40 cursor-pointer transition-transform hover:scale-105 focus:outline-none">
+                ${PixelSVGs.diceFace(state.practiceDice)}
+              </button>
+              <p id="practiceDiceText" class="font-pixel text-lg text-amber-300 mt-4">
+                點數: ${state.practiceDice}
+              </p>
+              <button id="jumpToBoardBtn" class="mt-5 pixel-btn bg-emerald-500 text-slate-950 px-5 py-3 font-black text-sm sm:text-base">
+                🎮 進入大富翁棋盤 (Let's Play!) ▶
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('practiceDiceBtn').addEventListener('click', () => {
+        const diceEl = document.getElementById('practiceDiceBtn');
+        diceEl.classList.add('animate-dice');
+        let ticks = 0;
+        const rollInt = setInterval(() => {
+          ticks++;
+          AudioEngine.diceTick();
+          const rand = Math.floor(Math.random() * 6) + 1;
+          diceEl.innerHTML = PixelSVGs.diceFace(rand);
+          if (ticks >= 10) {
+            clearInterval(rollInt);
+            diceEl.classList.remove('animate-dice');
+            state.practiceDice = rand;
+            document.getElementById('practiceDiceText').textContent = `點數: ${rand}`;
+            AudioEngine.reveal();
+          }
+        }, 55);
+      });
+
+      document.getElementById('jumpToBoardBtn').addEventListener('click', () => {
+        AudioEngine.success();
+        goToSlide(12);
+      });
+    }
+
+    /* --- SLIDE 13: LET'S PLAY! INTERACTIVE WINDING BOARD GAME --- */
+    function renderSlide13BoardGame(stage) {
+      const b = state.board;
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-[#4ade80] relative flex flex-col justify-between overflow-hidden">
+          <!-- Grass Pixel Decor -->
+          <div class="absolute inset-0 opacity-20 pointer-events-none"
+               style="background-image: radial-gradient(#15803d 2px, transparent 2px); background-size: 24px 24px;"></div>
+
+          <!-- Top Game HUD -->
+          <div class="relative z-20 bg-slate-900/95 border-b-4 border-slate-950 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <!-- Blue Team Score -->
+            <div class="flex items-center gap-2 px-3 py-1 rounded border-2 ${b.turn === 'blue' ? 'bg-blue-600 border-amber-300 ring-2 ring-amber-300' : 'bg-blue-950 border-blue-700 opacity-75'}">
+              <span class="text-lg">🔵</span>
+              <div>
+                <div class="font-pixel text-[10px] text-blue-100">BLUE TEAM</div>
+                <div class="text-xs font-bold text-amber-300">${b.blueXP} XP (格數: ${b.bluePos}/13)</div>
+              </div>
+            </div>
+
+            <!-- Center Title & Dice Control -->
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 bg-white rounded-lg p-1 border-2 border-slate-950 shadow" id="boardDiceBox">
+                ${PixelSVGs.diceFace(b.diceVal)}
+              </div>
+              <button id="rollBoardDiceBtn" ${b.isRolling || b.isMoving || b.winner ? 'disabled' : ''}
+                class="pixel-btn ${b.turn === 'blue' ? 'bg-blue-500 text-white' : 'bg-red-500 text-white'} px-4 py-2.5 font-black text-xs sm:text-sm disabled:opacity-50">
+                🎲 ${b.winner ? '遊戲結束！' : (b.turn === 'blue' ? '藍隊擲骰子' : '紅隊擲骰子')}
+              </button>
+              <button id="resetBoardBtn" class="pixel-btn bg-slate-700 text-slate-200 px-2.5 py-2 text-xs font-bold" title="重新開始遊戲">
+                🔄 重置
+              </button>
+            </div>
+
+            <!-- Red Team Score -->
+            <div class="flex items-center gap-2 px-3 py-1 rounded border-2 ${b.turn === 'red' ? 'bg-red-600 border-amber-300 ring-2 ring-amber-300' : 'bg-red-950 border-red-700 opacity-75'}">
+              <span class="text-lg">🔴</span>
+              <div>
+                <div class="font-pixel text-[10px] text-red-100">RED TEAM</div>
+                <div class="text-xs font-bold text-amber-300">${b.redXP} XP (格數: ${b.redPos}/13)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Winding Path Board Area -->
+          <div class="relative flex-1 w-full h-full">
+            <!-- SVG Connecting Path Line -->
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+              <polyline
+                points="${TILE_COORDS.map(c => `${c.x},${c.y}`).join(' ')}"
+                fill="none" stroke="#a8a29e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <polyline
+                points="${TILE_COORDS.map(c => `${c.x},${c.y}`).join(' ')}"
+                fill="none" stroke="#e7e5e4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+
+            <!-- Board Tiles -->
+            ${BOARD_TILES.map((tile, idx) => {
+              const pos = TILE_COORDS[idx];
+              const isStart = tile.type === 'start';
+              const isFinish = tile.type === 'finish';
+              return `
+                <div style="left: ${pos.x}%; top: ${pos.y}%; transform: translate(-50%, -50%);"
+                  class="absolute w-16 h-14 sm:w-24 sm:h-20 rounded-lg border-4 shadow-md flex flex-col items-center justify-center p-1 transition-transform
+                  ${isStart ? 'bg-emerald-600 border-emerald-950 text-white' : isFinish ? 'bg-amber-400 border-amber-900 text-slate-950' : 'bg-stone-100 border-stone-500 text-slate-900'}">
+                  ${tile.svg ? `
+                    <div class="w-12 h-9 sm:w-16 sm:h-12">${PixelSVGs[tile.svg]()}</div>
+                    <span class="text-[9px] sm:text-[10px] font-bold leading-none mt-0.5 truncate max-w-full">${tile.label}</span>
+                  ` : `
+                    <span class="font-pixel text-[9px] sm:text-xs text-center leading-tight">${tile.label}</span>
+                    ${isFinish ? '<span class="text-sm">🏫</span>' : ''}
+                  `}
+                </div>
+              `;
+            }).join('')}
+
+            <!-- Blue Pawn -->
+            <div id="bluePawn"
+              style="left: calc(${TILE_COORDS[b.bluePos].x}% - 14px); top: calc(${TILE_COORDS[b.bluePos].y}% - 22px); transform: translate(-50%, -50%);"
+              class="absolute z-30 transition-all duration-300 pointer-events-none flex flex-col items-center ${b.turn === 'blue' ? 'animate-pawn' : ''}">
+              <div class="w-7 h-9 sm:w-8 sm:h-10 bg-blue-600 border-2 border-white rounded-t-lg shadow-lg flex items-center justify-center text-xs font-black text-white">
+                B
+              </div>
+            </div>
+
+            <!-- Red Pawn -->
+            <div id="redPawn"
+              style="left: calc(${TILE_COORDS[b.redPos].x}% + 14px); top: calc(${TILE_COORDS[b.redPos].y}% - 22px); transform: translate(-50%, -50%);"
+              class="absolute z-30 transition-all duration-300 pointer-events-none flex flex-col items-center ${b.turn === 'red' ? 'animate-pawn' : ''}">
+              <div class="w-7 h-9 sm:w-8 sm:h-10 bg-red-600 border-2 border-white rounded-t-lg shadow-lg flex items-center justify-center text-xs font-black text-white">
+                R
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Status Banner -->
+          <div class="relative z-20 bg-slate-900/90 text-center py-1.5 px-3 text-xs sm:text-sm font-bold text-amber-300">
+            ${b.winner
+              ? `🏆 恭喜 ${b.winner === 'blue' ? '藍隊 (BLUE TEAM)' : '紅隊 (RED TEAM)'} 率先抵達學校！獲得勝利！`
+              : `輪到 ${b.turn === 'blue' ? '🔵 藍隊 (BLUE TEAM)' : '🔴 紅隊 (RED TEAM)'} 行動！請點擊上方「擲骰子」按鈕。`}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('rollBoardDiceBtn').addEventListener('click', handleBoardRoll);
+      document.getElementById('resetBoardBtn').addEventListener('click', () => {
+        AudioEngine.click();
+        state.board = {
+          turn: 'blue',
+          bluePos: 0,
+          redPos: 0,
+          blueXP: 0,
+          redXP: 0,
+          diceVal: 1,
+          isRolling: false,
+          isMoving: false,
+          winner: null
+        };
+        renderSlide13BoardGame(stage);
+      });
+    }
+
+    function handleBoardRoll() {
+      const b = state.board;
+      if (b.isRolling || b.isMoving || b.winner) return;
+
+      b.isRolling = true;
+      const diceBox = document.getElementById('boardDiceBox');
+      if (diceBox) diceBox.classList.add('animate-dice');
+
+      let count = 0;
+      const interval = setInterval(() => {
+        count++;
+        AudioEngine.diceTick();
+        // Roll 1-4 so teams get plenty of practice tiles on the 13-step track
+        const roll = Math.floor(Math.random() * 4) + 1;
+        b.diceVal = roll;
+        if (diceBox) diceBox.innerHTML = PixelSVGs.diceFace(roll);
+
+        if (count >= 10) {
+          clearInterval(interval);
+          if (diceBox) diceBox.classList.remove('animate-dice');
+          b.isRolling = false;
+          movePawnStepByStep(roll);
+        }
+      }, 65);
+    }
+
+    function movePawnStepByStep(steps) {
+      const b = state.board;
+      b.isMoving = true;
+      let remaining = steps;
+
+      const stepInterval = setInterval(() => {
+        if (b.turn === 'blue') {
+          if (b.bluePos < 13) b.bluePos++;
+        } else {
+          if (b.redPos < 13) b.redPos++;
+        }
+        AudioEngine.hop();
+
+        // Update pawn DOM position smoothly
+        const posIdx = b.turn === 'blue' ? b.bluePos : b.redPos;
+        const coord = TILE_COORDS[posIdx];
+        const pawnEl = document.getElementById(b.turn === 'blue' ? 'bluePawn' : 'redPawn');
+        const offset = b.turn === 'blue' ? -14 : 14;
+        if (pawnEl && coord) {
+          pawnEl.style.left = `calc(${coord.x}% + ${offset}px)`;
+          pawnEl.style.top = `calc(${coord.y}% - 22px)`;
+        }
+
+        remaining--;
+        if (remaining <= 0 || posIdx >= 13) {
+          clearInterval(stepInterval);
+          b.isMoving = false;
+          onPawnLanded(posIdx);
+        }
+      }, 340);
+    }
+
+    function onPawnLanded(tileIdx) {
+      const b = state.board;
+      const tile = BOARD_TILES[tileIdx];
+
+      if (tileIdx >= 13) {
+        b.winner = b.turn;
+        if (b.turn === 'blue') b.blueXP += 300;
+        else b.redXP += 300;
+        AudioEngine.success();
+        AudioEngine.speak('Congratulations! You arrived at school!');
+        renderSlide13BoardGame(document.getElementById('stageContainer'));
+        return;
+      }
+
+      // Show interactive challenge modal for the landed vehicle
+      const modal = document.getElementById('boardModal');
+      const badge = document.getElementById('modalTeamBadge');
+      badge.textContent = b.turn === 'blue' ? '🔵 BLUE TEAM 挑戰任務' : '🔴 RED TEAM 挑戰任務';
+      badge.className = `inline-block px-4 py-1 rounded text-white font-bold text-sm mb-3 border-2 border-black ${b.turn === 'blue' ? 'bg-blue-600' : 'bg-red-600'}`;
+
+      document.getElementById('modalVehicleArt').innerHTML = tile.svg ? PixelSVGs[tile.svg]() : '';
+      document.getElementById('modalEnglish').textContent = tile.en;
+      document.getElementById('modalChinese').textContent = tile.zh;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('modalSpeakBtn').onclick = () => {
+        AudioEngine.click();
+        AudioEngine.speak(tile.en);
+      };
+
+      document.getElementById('modalCompleteBtn').onclick = () => {
+        AudioEngine.success();
+        if (b.turn === 'blue') {
+          b.blueXP += 100;
+          b.turn = 'red';
+        } else {
+          b.redXP += 100;
+          b.turn = 'blue';
+        }
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        renderSlide13BoardGame(document.getElementById('stageContainer'));
+      };
+    }
+
+    /* --- SLIDE 14: FINAL BOSS EXIT TICKET --- */
+    function renderSlide14ExitTicket(stage) {
+      const questions = [
+        { prompt: '1. 搭火車 → ______.', answer: 'take a train', hint: '動詞用 take' },
+        { prompt: '2. 騎單車 → ______.', answer: 'ride a bike', hint: '兩輪車用 ride' },
+        { prompt: '3. I ______ a car to work.', answer: 'drive', hint: '開車動詞' }
+      ];
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-slate-900 p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <!-- Dungeon Gate Background Pattern -->
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,#334155_0%,#0f172a_100%)] opacity-80"></div>
+
+          <div class="text-center z-10">
+            <div class="inline-block bg-slate-950 border-2 border-amber-400 px-5 py-2 rounded">
+              <span class="font-pixel text-sm sm:text-xl text-amber-400">Final Boss:</span>
+              <span class="font-pixel text-sm sm:text-xl text-cyan-300"> Exit ticket</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 font-bold mt-2">
+              解開三道封印鎖即可通關！點擊任一面板揭曉答案並聽發音。
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 max-w-5xl w-full mx-auto my-auto z-10">
+            ${questions.map((q, idx) => {
+              const unlocked = state.exitTickets[idx];
+              return `
+                <div class="flex flex-col items-center">
+                  <!-- Checkmark Badge -->
+                  <div class="w-12 h-12 rounded-full border-4 flex items-center justify-center text-2xl mb-3 transition-all
+                    ${unlocked ? 'bg-emerald-500 border-emerald-200 text-white scale-110 shadow-[0_0_20px_#10b981]' : 'bg-slate-800 border-slate-600 text-slate-500'}">
+                    ✔
+                  </div>
+
+                  <button data-idx="${idx}" data-ans="${q.answer}"
+                    class="exit-lock-btn w-full h-44 rounded-xl border-4 p-4 flex flex-col items-center justify-center text-center transition-all cursor-pointer
+                    ${unlocked
+                      ? 'bg-emerald-950/90 border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.4)]'
+                      : 'bg-slate-800/95 hover:bg-slate-700 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.25)]'}">
+                    <div class="text-lg sm:text-xl font-bold text-white mb-3">${q.prompt}</div>
+                    ${unlocked ? `
+                      <div class="bg-emerald-500 text-slate-950 font-black text-lg sm:text-xl px-4 py-1.5 rounded">
+                        ${q.answer} 🔊
+                      </div>
+                    ` : `
+                      <div class="text-xs text-cyan-300 bg-cyan-950/80 px-3 py-1.5 rounded border border-cyan-500/50">
+                        🔒 點擊解鎖答案 (${q.hint})
+                      </div>
+                    `}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="text-center z-10">
+            ${state.exitTickets.every(Boolean) ? `
+              <button id="finishQuestBtn" class="pixel-btn bg-amber-400 text-slate-950 px-6 py-3 font-black text-base animate-bounce">
+                🎉 封印全開！前往領取獎勵 ▶
+              </button>
+            ` : `
+              <span class="text-xs text-slate-400">已解鎖 ${state.exitTickets.filter(Boolean).length} / 3 道關卡</span>
+            `}
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('.exit-lock-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          state.exitTickets[idx] = true;
+          AudioEngine.success();
+          AudioEngine.speak(btn.dataset.ans);
+          renderSlide14ExitTicket(stage);
+        });
+      });
+
+      const finishBtn = document.getElementById('finishQuestBtn');
+      if (finishBtn) {
+        finishBtn.addEventListener('click', () => {
+          AudioEngine.success();
+          goToSlide(14);
+        });
+      }
+    }
+
+    /* --- SLIDE 15: MISSION ACCOMPLISHED! --- */
+    function renderSlide15Victory(stage) {
+      const coins = Array.from({ length: 12 }, (_, i) => ({
+        left: 6 + i * 8,
+        delay: (i % 5) * 0.45,
+        dur: 2.5 + (i % 3) * 0.6
+      }));
+
+      stage.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-b from-indigo-950 via-purple-900 to-amber-700 p-4 sm:p-6 flex flex-col items-center justify-between relative overflow-hidden">
+          <!-- Falling Spinning Gold Coins -->
+          ${coins.map(c => `
+            <div style="left: ${c.left}%; animation: coinFall ${c.dur}s linear ${c.delay}s infinite;"
+              class="absolute top-0 w-7 h-7 rounded-full bg-amber-400 border-2 border-amber-100 flex items-center justify-center font-pixel text-[10px] text-amber-900 shadow-lg pointer-events-none">
+              $
+            </div>
+          `).join('')}
+
+          <!-- Pixel Fireworks -->
+          <div class="absolute top-12 left-16 text-4xl pointer-events-none" style="animation: fireworkPop 1.8s infinite;">🎆</div>
+          <div class="absolute top-16 right-20 text-4xl pointer-events-none" style="animation: fireworkPop 2.1s 0.6s infinite;">🎇</div>
+
+          <div class="mt-8 sm:mt-12 text-center z-10">
+            <h1 class="font-pixel text-2xl sm:text-4xl md:text-5xl title-3d leading-snug mb-4">
+              MISSION<br/>ACCOMPLISHED!
+            </h1>
+            <div class="inline-block bg-slate-950/85 border-4 border-emerald-400 px-6 py-2 rounded-xl">
+              <span class="font-pixel text-xl sm:text-3xl text-emerald-400 drop-shadow">
+                +1000 XP
+              </span>
+            </div>
+          </div>
+
+          <!-- Board Game Scoreboard Recap -->
+          <div class="pixel-panel-dark p-4 sm:p-5 max-w-md w-full text-center z-10">
+            <div class="text-xs font-pixel text-amber-300 mb-3">🏆 課堂大富翁戰績總結</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-blue-900/80 border-2 border-blue-400 rounded p-2">
+                <div class="text-xs font-bold text-blue-200">🔵 BLUE TEAM</div>
+                <div class="font-pixel text-base text-white mt-1">${state.board.blueXP} XP</div>
+              </div>
+              <div class="bg-red-900/80 border-2 border-red-400 rounded p-2">
+                <div class="text-xs font-bold text-red-200">🔴 RED TEAM</div>
+                <div class="font-pixel text-base text-white mt-1">${state.board.redXP} XP</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="z-10 mb-4 flex gap-3">
+            <button id="replayAllBtn" class="pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 px-6 py-3 font-black text-sm sm:text-base">
+              🔄 重新開始課程 (Replay Mission)
+            </button>
+          </div>
+        </div>
+      `;
+
+      AudioEngine.success();
+
+      document.getElementById('replayAllBtn').addEventListener('click', () => {
+        state.revealedCards = {};
+        state.briefingChoice = null;
+        state.exitTickets = [false, false, false];
+        state.board = {
+          turn: 'blue', bluePos: 0, redPos: 0, blueXP: 0, redXP: 0,
+          diceVal: 1, isRolling: false, isMoving: false, winner: null
+        };
+        AudioEngine.click();
+        goToSlide(0);
+      });
+    }
+
+    /*************************************************************************
+     * 6. NAVIGATION & INITIALIZATION
+     *************************************************************************/
+    function goToSlide(index) {
+      if (index < 0 || index >= SLIDE_TITLES.length) return;
+      state.currentSlide = index;
+      renderSlide(index);
+    }
+
+    function updateHUD() {
+      const select = document.getElementById('slideSelect');
+      select.value = state.currentSlide;
+
+      const counter = document.getElementById('slideCounter');
+      counter.textContent = `${state.currentSlide + 1}/${SLIDE_TITLES.length}`;
+
+      const pct = ((state.currentSlide + 1) / SLIDE_TITLES.length) * 100;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      document.getElementById('prevBtn').disabled = state.currentSlide === 0;
+      document.getElementById('nextBtn').disabled = state.currentSlide === SLIDE_TITLES.length - 1;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Populate Slide Dropdown
+      const select = document.getElementById('slideSelect');
+      SLIDE_TITLES.forEach((title, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = title;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener('change', (e) => {
+        AudioEngine.click();
+        goToSlide(parseInt(e.target.value, 10));
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        AudioEngine.click();
+        goToSlide(state.currentSlide - 1);
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        AudioEngine.click();
+        goToSlide(state.currentSlide + 1);
+      });
+
+      // SFX Toggle
+      document.getElementById('toggleSfxBtn').addEventListener('click', (e) => {
+        AudioEngine.sfxEnabled = !AudioEngine.sfxEnabled;
+        const btn = e.currentTarget;
+        btn.innerHTML = AudioEngine.sfxEnabled
+          ? `<span>🎵</span> <span class="hidden sm:inline">音效: 開</span>`
+          : `<span>🔇</span> <span class="hidden sm:inline">音效: 關</span>`;
+        btn.classList.toggle('bg-indigo-600', AudioEngine.sfxEnabled);
+        btn.classList.toggle('bg-slate-600', !AudioEngine.sfxEnabled);
+        if (AudioEngine.sfxEnabled) AudioEngine.click();
+      });
+
+      // TTS Toggle
+      document.getElementById('toggleTtsBtn').addEventListener('click', (e) => {
+        AudioEngine.ttsEnabled = !AudioEngine.ttsEnabled;
+        const btn = e.currentTarget;
+        btn.innerHTML = AudioEngine.ttsEnabled
+          ? `<span>🔊</span> <span class="hidden sm:inline">發音: 開</span>`
+          : `<span>🔈</span> <span class="hidden sm:inline">發音: 關</span>`;
+        btn.classList.toggle('bg-emerald-600', AudioEngine.ttsEnabled);
+        btn.classList.toggle('bg-slate-600', !AudioEngine.ttsEnabled);
+        AudioEngine.click();
+      });
+
+      // Keyboard Left/Right Arrow Navigation
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          AudioEngine.click();
+          goToSlide(state.currentSlide + 1);
+        } else if (e.key === 'ArrowLeft') {
+          AudioEngine.click();
+          goToSlide(state.currentSlide - 1);
+        }
+      });
+
+      // Start at Slide 1
+      goToSlide(0);
+    });
+  </script>
+</body>
+</html>
