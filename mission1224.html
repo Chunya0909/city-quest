@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas English Adventure - 國中A1聖誕互動課堂</title>
+<style>
+  :root {
+    --red: #d63031;
+    --dark-red: #a71d2a;
+    --green: #00b894;
+    --dark-green: #006266;
+    --gold: #fdcb6e;
+    --bg: #1e272e;
+    --card: #2f3640;
+    --text: #f5f6fa;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+  header {
+    background: linear-gradient(90deg, var(--dark-red), var(--dark-green));
+    padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4); flex-wrap: wrap; gap: 8px;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.5px; }
+  .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-tabs button {
+    background: rgba(255,255,255,0.15); border: 2px solid transparent; color: #fff;
+    padding: 7px 14px; border-radius: 20px; cursor: pointer; font-size: 0.95rem; font-weight: bold; transition: 0.2s;
+  }
+  .nav-tabs button.active { background: var(--gold); color: #1e272e; border-color: #fff; }
+  .controls-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .timer-box { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.35); padding: 5px 12px; border-radius: 12px; }
+  #timer-display { font-size: 1.4rem; font-weight: bold; color: var(--gold); min-width: 52px; text-align: center; }
+  .timer-box button, .fs-btn {
+    background: var(--green); border: none; color: #fff; padding: 5px 10px; border-radius: 6px;
+    cursor: pointer; font-weight: bold; font-size: 0.9rem;
+  }
+  .timer-box button.reset { background: var(--red); }
+  .fs-btn { background: #0984e3; padding: 7px 12px; }
+
+  main { flex: 1; padding: 16px 20px; max-width: 1280px; width: 100%; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* 1. Flashcards */
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+  .flashcard {
+    background: var(--card); border-radius: 14px; padding: 16px 12px; text-align: center;
+    cursor: pointer; border: 3px solid var(--green); transition: transform 0.2s;
+    min-height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .flashcard:hover { transform: translateY(-3px); border-color: var(--gold); }
+  .flashcard .emoji { font-size: 2.5rem; margin-bottom: 6px; }
+  .flashcard .word { font-size: 1.25rem; font-weight: bold; color: var(--gold); }
+  .flashcard .zh { font-size: 1rem; color: #dcdde1; margin-top: 6px; display: none; }
+  .flashcard.flipped .zh { display: block; }
+  .flashcard .tag { font-size: 0.75rem; background: var(--dark-green); padding: 2px 9px; border-radius: 10px; margin-bottom: 6px; }
+
+  /* 2. 20-Tile Bomb Game */
+  .bomb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .bomb-tile {
+    background: linear-gradient(135deg, #009432, #006266); border: 3px solid var(--gold);
+    border-radius: 14px; height: 92px; display: flex; justify-content: center; align-items: center;
+    font-size: 2rem; font-weight: bold; cursor: pointer; transition: 0.2s; user-select: none;
+  }
+  .bomb-tile:hover { transform: scale(1.03); }
+  .bomb-tile.opened { background: #353b48; border-color: #718093; color: #7f8fa6; cursor: default; transform: none; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none;
+    justify-content: center; align-items: center; z-index: 100; padding: 20px;
+  }
+  .modal-box {
+    background: var(--card); border: 4px solid var(--gold); border-radius: 20px;
+    max-width: 720px; width: 100%; padding: 28px; text-align: center;
+  }
+  .modal-q { font-size: 1.65rem; margin-bottom: 14px; line-height: 1.45; }
+  .modal-hint { color: var(--gold); font-size: 1.15rem; margin-bottom: 18px; }
+  .modal-ans {
+    background: rgba(0, 184, 148, 0.2); border: 2px solid var(--green); border-radius: 12px;
+    padding: 16px; font-size: 1.5rem; font-weight: bold; color: #55efc4; margin-bottom: 18px; display: none;
+  }
+  .modal-btns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .btn { padding: 12px 24px; font-size: 1.1rem; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; }
+  .btn-show { background: var(--gold); color: #1e272e; }
+  .btn-close { background: var(--red); color: #fff; }
+
+  /* 3. Town Map Quiz */
+  .map-container { background: #2c3e50; border-radius: 16px; padding: 16px; border: 3px solid var(--gold); }
+  .town-street {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;
+    background: #34495e; padding: 14px; border-radius: 12px;
+  }
+  .building {
+    background: var(--card); border: 2px solid #ecf0f1; border-radius: 12px; padding: 12px; text-align: center;
+  }
+  .building .b-icon { font-size: 2.2rem; }
+  .building .b-name { font-size: 1.15rem; font-weight: bold; color: var(--gold); margin-top: 4px; }
+  .building .b-sub { font-size: 0.92rem; color: #bdc3c7; margin-top: 4px; }
+  .road-strip {
+    grid-column: 1 / -1; background: #1e272e; border-top: 3px dashed var(--gold); border-bottom: 3px dashed var(--gold);
+    padding: 10px; text-align: center; font-size: 1.05rem; letter-spacing: 0.5px;
+  }
+  .quiz-box { background: var(--card); padding: 16px; border-radius: 12px; text-align: center; }
+  .quiz-q { font-size: 1.4rem; margin-bottom: 12px; }
+  .quiz-a { font-size: 1.3rem; color: #55efc4; font-weight: bold; margin-bottom: 12px; display: none; }
+
+  /* 4. Wish Scaffold */
+  .scaffold-card {
+    background: var(--card); border-left: 8px solid var(--red); border-radius: 14px;
+    padding: 22px; margin-bottom: 14px; font-size: 1.35rem; line-height: 1.8;
+  }
+  .blank { color: var(--gold); font-weight: bold; border-bottom: 2px dashed var(--gold); padding: 0 8px; }
+
+  /* Scoreboard Footer */
+  footer {
+    background: #141a1f; padding: 10px 16px; border-top: 3px solid var(--dark-green);
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  }
+  .team-box {
+    background: var(--card); border-radius: 10px; padding: 6px; text-align: center; border: 2px solid #485460;
+  }
+  .team-name { font-weight: bold; font-size: 1rem; color: var(--gold); }
+  .team-score { font-size: 1.55rem; font-weight: bold; margin: 2px 0; }
+  .team-btns button {
+    width: 32px; height: 28px; font-size: 1.05rem; font-weight: bold; border: none;
+    border-radius: 6px; cursor: pointer; margin: 0 2px;
+  }
+  .plus { background: var(--green); color: #fff; }
+  .minus { background: var(--red); color: #fff; }
+
+  @media (max-width: 768px) {
+    .bomb-grid { grid-template-columns: repeat(4, 1fr); }
+    footer { grid-template-columns: repeat(3, 1fr); }
+  }
+.modal-box {max-height: 92vh; overflow:auto;} .bomb-tile.opened {opacity:.65;} @media (max-width:540px){.bomb-grid{grid-template-columns:repeat(4,1fr);gap:7px}.bomb-tile{height:68px}.town-street{gap:5px;padding:5px}.building{padding:7px}.building .b-name{font-size:.9rem}.building .b-sub{font-size:.8rem}.grid-cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:10px}.flashcard{min-height:120px}.flashcard .word{font-size:1.05rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎄 Christmas English Adventure (A1)</h1>
+  <div class="nav-tabs">
+    <button class="active" onclick="switchTab('vocab', this)">1. 單字閃卡</button>
+    <button onclick="switchTab('bomb', this)">2. 20宮格炸彈樹</button>
+    <button onclick="switchTab('map', this)">3. 聖誕城鎮尋寶</button>
+    <button onclick="switchTab('wish', this)">4. 許願句型鷹架</button>
+  </div>
+  <div class="controls-right">
+    <div class="timer-box">
+      <span>⏱️</span>
+      <span id="timer-display">00:15</span>
+      <button onclick="startTimer(15)">15s</button>
+      <button onclick="startTimer(30)">30s</button>
+      <button onclick="startTimer(60)">1m</button>
+      <button class="reset" onclick="resetTimer()">重置</button>
+    </div>
+    <button class="fs-btn" onclick="toggleFullScreen()" id="fs-btn">⛶ 全螢幕</button>
+  </div>
+</header>
+
+<main>
+  <!-- Tab 1: Vocabulary -->
+  <section id="vocab" class="section active">
+    <p style="font-size:1.1rem; color:#dcdde1; margin-top:0;">💡 點擊卡片翻看中文，全班一起大聲唸出單字與片語！</p>
+    <div class="grid-cards" id="flashcard-grid"></div>
+  </section>
+
+  <!-- Tab 2: 20-Tile Bomb Game -->
+  <section id="bomb" class="section">
+    <p style="font-size:1.1rem; color:#dcdde1; margin-top:0;">🎁 20 宮格聖誕樹挑戰！各組輪流選號答題，小心炸彈與交換卡！</p>
+    <div class="bomb-grid" id="bomb-grid"></div>
+  </section>
+
+  <!-- Tab 3: Town Map -->
+  <section id="map" class="section">
+    <div class="map-container">
+      <div class="town-street">
+        <div class="building">
+          <div class="b-icon">🏤</div>
+          <div class="b-name">Post Office</div>
+          <div class="b-sub">🎅 Santa is <b>in front of</b> the post office.</div>
+        </div>
+        <div class="building">
+          <div class="b-icon">🏥</div>
+          <div class="b-name">Hospital</div>
+          <div class="b-sub">🎄 The tree is <b>between</b> the post office & police station.</div>
+        </div>
+        <div class="building">
+          <div class="b-icon">🚓</div>
+          <div class="b-name">Police Station</div>
+          <div class="b-sub">🎁 A gift is <b>under</b> the police car.</div>
+        </div>
+        <div class="road-strip">
+          🚇 <b>Metro</b> &nbsp;|&nbsp; 🚌 <b>Bus</b> &nbsp;|&nbsp; 🛵 <b>Motorcycle</b> &nbsp;|&nbsp; 🚢 <b>Ship</b> (at the harbor)
+        </div>
+        <div class="building">
+          <div class="b-icon">🏦</div>
+          <div class="b-name">Bank</div>
+          <div class="b-sub">🛵 A motorcycle is <b>next to</b> the bank.</div>
+        </div>
+        <div class="building">
+          <div class="b-icon">🎬</div>
+          <div class="b-name">Movie Theater</div>
+          <div class="b-sub">🍿 Elves are <b>in</b> the movie theater.</div>
+        </div>
+        <div class="building">
+          <div class="b-icon">🏫</div>
+          <div class="b-name">School</div>
+          <div class="b-sub">⛄ A snowman is <b>behind</b> the school.</div>
+        </div>
+      </div>
+
+      <div class="quiz-box">
+
+        <div style="color:var(--gold);margin-bottom:10px">問題 <span id="q-num">1</span> / 6</div>
+        <div class="quiz-q" id="map-q"></div>
+        <div class="quiz-a" id="map-a"></div>
+        <button class="btn btn-show" onclick="document.getElementById('map-a').style.display='block'">顯示答案</button>
+        <button class="btn btn-close" onclick="nextMapQ()">下一題 ➡</button>
+      </div>
+    </div>
+  </section>
+  <section id="wish" class="section">
+    <p style="font-size:1.1rem">✍️ 小組討論完成聖誕許願卡，派代表上台唸出句子！</p>
+    <div class="scaffold-card">
+      <div>1. Dear Santa, we are Group <span class="blank">[組別]</span>.</div>
+      <div>2. On Christmas, we want to go <span class="blank">[shopping / swimming]</span> by <span class="blank">[metro / bus / motorcycle / ship]</span>.</div>
+      <div>3. Please put our gifts <span class="blank">[in / on / under / next to / behind]</span> the <span class="blank">[post office / hospital / police station / bank / movie theater / school]</span>!</div>
+    </div>
+    <div class="scaffold-card">🌟 範例參考 (Example)：<br>Dear Santa, we are Group 1. On Christmas, we want to <b>go swimming</b> by <b>metro</b>. Please put our gifts <b>next to</b> the <b>movie theater</b>!</div>
+  </section>
+</main>
+<footer id="scoreboard" aria-label="六組計分板"></footer>
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-label="炸彈樹題目">
+  <div class="modal-box">
+    <div class="modal-q" id="modal-q"></div>
+    <div class="modal-hint" id="modal-hint"></div>
+    <div class="modal-ans" id="modal-ans"></div>
+    <div class="modal-btns">
+      <button class="btn btn-show" id="btn-reveal" onclick="document.getElementById('modal-ans').style.display='block'">顯示解答與分數</button>
+      <button class="btn btn-close" onclick="closeModal()">關閉</button>
+    </div>
+  </div>
+</div>
+<script>
+// Sound Effect (Web Audio API - No external MP3 needed)
+let audioCtx;
+function unlockAudio() { try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); } catch(e) {} }
+function playAlarmSound() {
+try {
+const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+[0, 0.25, 0.5].forEach((delay, idx) => {
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(idx === 2 ? 880 : 660, ctx.currentTime + delay);
+gain.gain.setValueAtTime(0.35, ctx.currentTime + delay);
+gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + 0.22);
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start(ctx.currentTime + delay);
+osc.stop(ctx.currentTime + delay + 0.23);
+});
+} catch (e) {}
+}
+
+// Fullscreen Toggle
+function toggleFullScreen() {
+const btn = document.getElementById('fs-btn');
+if (!document.fullscreenElement) {
+if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+btn.textContent = "🗗 退出全螢幕";
+} else {
+if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+btn.textContent = "⛶ 全螢幕";
+}
+}
+document.addEventListener('fullscreenchange', () => {
+document.getElementById('fs-btn').textContent = document.fullscreenElement ? "🗗 退出全螢幕" : "⛶ 全螢幕";
+});
+
+// Data: Vocabulary (14 items)
+const vocabData = [
+{ tag: "go + V-ing", emoji: "🛍️", word: "go shopping", zh: "去購物" },
+{ tag: "go + V-ing", emoji: "🏊", word: "go swimming", zh: "去游泳" },
+{ tag: "城市地點", emoji: "🏤", word: "post office", zh: "郵局" },
+{ tag: "城市地點", emoji: "🏥", word: "hospital", zh: "醫院" },
+{ tag: "城市地點", emoji: "🚓", word: "police station", zh: "警察局" },
+{ tag: "城市地點", emoji: "🏦", word: "bank", zh: "銀行" },
+{ tag: "城市地點", emoji: "🎬", word: "movie theater", zh: "電影院" },
+{ tag: "城市地點", emoji: "🏫", word: "school", zh: "學校" },
+{ tag: "交通工具", emoji: "🚇", word: "by metro / take the metro", zh: "搭捷運" },
+{ tag: "交通工具", emoji: "🚌", word: "by bus / take a bus", zh: "搭公車" },
+{ tag: "交通工具", emoji: "🛵", word: "by motorcycle / ride a motorcycle", zh: "騎機車" },
+{ tag: "交通工具", emoji: "🚢", word: "by ship / take a ship", zh: "搭船" },
+{ tag: "地方介系詞", emoji: "📦", word: "in / on / under", zh: "在…裡面 / 上面 / 下面" },
+{ tag: "地方介系詞", emoji: "📍", word: "next to / between / behind", zh: "在…旁邊 / 中間 / 後面" }
+];
+
+// Data: 20-Tile Bomb Game
+const bombData = [
+{ q: "Santa goes to the post office ____ metro.", hint: "提示：搭乘交通工具（介系詞）", ans: "by (+2 分 ⭐)" },
+{ q: "Let's go ________ (swim) on Christmas!", hint: "提示：go + V-ing 變化", ans: "swimming (+2 分 ⭐)" },
+{ q: "💥 BOOM! 聖誕雪橇翻車了！", hint: "運氣不好！", ans: "本組扣 2 分 (-2 分 💣)", isEvent: true },
+{ q: "The hospital is ________ the post office and the police station.", hint: "提示：在兩者「中間」", ans: "between (+3 分 ⭐)" },
+{ q: "My dad goes to the bank ____ motorcycle.", hint: "提示：騎機車（介系詞）", ans: "by (+2 分 ⭐)" },
+{ q: "🎁 LUCKY GIFT! 聖誕老人送大禮！", hint: "直接得分！", ans: "本組直接加 3 分 (+3 分 🎄)", isEvent: true },
+{ q: "We want to watch a movie at the ________ (電影院).", hint: "提示：城市地點單字", ans: "movie theater (+2 分 ⭐)" },
+{ q: "How does Santa go to the island? He goes there ____ ship.", hint: "提示：搭船（介系詞）", ans: "by (+2 分 ⭐)" },
+{ q: "🔄 SWAP! 聖誕魔法交換！", hint: "命運大洗牌！", ans: "與任一組交換分數！🔄", isEvent: true },
+{ q: "Rudolph wants to ________ (去購物) for Christmas gifts.", hint: "提示：go + V-ing 片語", ans: "go shopping (+2 分 ⭐)" },
+{ q: "The students go to ________ (學校) by bus every morning.", hint: "提示：城市地點單字", ans: "school (+1 分 ⭐)" },
+{ q: "How does Amy go to the police station? She ____ a bus.", hint: "提示：動詞「搭乘」（注意三單）", ans: "takes (+3 分 ⭐)" },
+{ q: "💥 BOOM! 煙囪卡住了！", hint: "聖誕老人卡在煙囪裡！", ans: "本組扣 1 分 (-1 分 💣)", isEvent: true },
+{ q: "Look! The Christmas stocking is ____ the bed.", hint: "提示：在床「上面」", ans: "on (+1 分 ⭐)" },
+{ q: "My brother ________ a motorcycle to the bank.", hint: "提示：動詞「騎」（注意三單）", ans: "rides (+3 分 ⭐)" },
+{ q: "⭐ DOUBLE STAR! 聖誕星星雙倍送！", hint: "好運降臨！", ans: "本組直接加 2 分 (+2 分 🌟)", isEvent: true },
+{ q: "Where is the Santa hat? It is ____ the box.", hint: "提示：在盒子「裡面」", ans: "in (+1 分 ⭐)" },
+{ q: "My sister goes ________ (swim) by metro every Sunday.", hint: "提示：go + V-ing", ans: "swimming (+2 分 ⭐)" },
+{ q: "The bank is ________ to the movie theater.", hint: "提示：在…「旁邊」", ans: "next (+2 分 ⭐)" },
+{ q: "Santa sends Christmas cards at the ________ (郵局).", hint: "提示：城市地點單字", ans: "post office (+2 分 ⭐)" }
+];
+
+// Data: Town Map Questions (6 items)
+const mapQuestions = [
+{ q: "1. Where is the hospital?", a: "It is between the post office and the police station." },
+{ q: "2. Where is the motorcycle?", a: "It is next to the bank." },
+{ q: "3. Where are the elves (小精靈)?", a: "They are in the movie theater." },
+{ q: "4. Where is the snowman?", a: "It is behind the school." },
+{ q: "5. How can Santa go to the bank? (用機車造句)", a: "He can go to the bank by motorcycle. / He can ride a motorcycle." },
+{ q: "6. How can Santa go to the island? (用船造句)", a: "He can go by ship. / He can take a ship." }
+];
+let currentMapIdx = 0;
+
+// Render Flashcards
+const fcGrid = document.getElementById('flashcard-grid');
+vocabData.forEach(item => {
+const div = document.createElement('div');
+div.className = 'flashcard';
+div.innerHTML = `<span class="tag">${item.tag}</span><div class="emoji">${item.emoji}</div><div class="word">${item.word}</div><div class="zh">${item.zh}</div>`;
+div.onclick = () => div.classList.toggle('flipped');
+fcGrid.appendChild(div);
+});
+
+// Render 20-Tile Bomb Grid
+const bGrid = document.getElementById('bomb-grid');
+bombData.forEach((item, idx) => {
+const div = document.createElement('div');
+div.className = 'bomb-tile';
+div.textContent = idx + 1;
+div.onclick = () => {
+if (div.classList.contains('opened')) return;
+div.classList.add('opened');
+document.getElementById('modal-q').textContent = item.q;
+document.getElementById('modal-hint').textContent = item.hint;
+const ansEl = document.getElementById('modal-ans');
+ansEl.textContent = item.ans;
+ansEl.style.display = item.isEvent ? 'block' : 'none';
+document.getElementById('btn-reveal').style.display = item.isEvent ? 'none' : 'inline-block';
+document.getElementById('modal').style.display = 'flex';
+};
+bGrid.appendChild(div);
+});
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+// Map Quiz Logic
+function renderMapQ() {
+document.getElementById('q-num').textContent = currentMapIdx + 1;
+document.getElementById('map-q').textContent = mapQuestions[currentMapIdx].q;
+const ansEl = document.getElementById('map-a');
+ansEl.textContent = mapQuestions[currentMapIdx].a;
+ansEl.style.display = 'none';
+}
+function nextMapQ() {
+currentMapIdx = (currentMapIdx + 1) % mapQuestions.length;
+renderMapQ();
+}
+renderMapQ();
+
+// Scoreboard Logic (6 Teams)
+const scores = [0,0,0,0,0,0];
+const sb = document.getElementById('scoreboard');
+scores.forEach((_, i) => {
+const box = document.createElement('div');
+box.className = 'team-box';
+box.innerHTML = `<div class="team-name">Group ${i + 1}</div> <div class="team-score" id="score-${i}">0</div> <div class="team-btns"> <button class="plus" onclick="addScore(${i}, 1)">+</button> <button class="minus" onclick="addScore(${i}, -1)">-</button> </div>`;
+sb.appendChild(box);
+});
+function addScore(idx, delta) {
+scores[idx] += delta;
+document.getElementById(`score-${idx}`).textContent = scores[idx];
+}
+
+// Tab Switch
+function switchTab(id, btn) {
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+}
+
+// Timer Logic with Sound Alert
+let timerInterval = null;
+let secondsLeft = 15;
+function updateTimerDisplay() {
+const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+const s = String(secondsLeft % 60).padStart(2, '0');
+const display = document.getElementById('timer-display');
+display.textContent = `${m}:${s}`;
+display.style.color = secondsLeft <= 3 && secondsLeft > 0 ? '#ff7675' : 'var(--gold)';
+}
+function startTimer(sec) {
+unlockAudio();
+clearInterval(timerInterval);
+secondsLeft = sec;
+updateTimerDisplay();
+timerInterval = setInterval(() => {
+if (secondsLeft > 0) {
+secondsLeft--;
+updateTimerDisplay();
+if (secondsLeft === 0) {
+clearInterval(timerInterval);
+playAlarmSound();
+}
+}
+}, 1000);
+}
+function resetTimer() {
+clearInterval(timerInterval);
+secondsLeft = 15;
+updateTimerDisplay();
+}
+</script>
+</body>
+</html>
